@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CareAI - Patient Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1b2c4b",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#14181e",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .glow-button {
+            box-shadow: 0 0 20px rgba(27, 44, 75, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen flex">
+<!-- Sidebar Navigation -->
+<aside class="w-72 hidden lg:flex flex-col border-r border-slate-200 dark:border-slate-800 h-screen sticky top-0 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md">
+<div class="p-8 flex items-center gap-3">
+<div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-white">
+<span class="material-symbols-outlined">health_and_safety</span>
+</div>
+<div>
+<h1 class="font-bold text-lg leading-none">CareAI</h1>
+<p class="text-xs text-slate-500 font-medium">Premium Care</p>
+</div>
+</div>
+<nav class="flex-1 px-4 space-y-2">
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl bg-primary text-white font-medium" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="#">
+<span class="material-symbols-outlined">stethoscope</span>
+<span>Diagnosis</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="#">
+<span class="material-symbols-outlined">science</span>
+<span>Labs</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="#">
+<span class="material-symbols-outlined">calendar_today</span>
+<span>Appointments</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="#">
+<span class="material-symbols-outlined">person</span>
+<span>Profile</span>
+</a>
+</nav>
+<div class="p-6">
+<div class="bg-slate-100 dark:bg-slate-800 p-4 rounded-2xl flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-slate-300 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Alex profile picture" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCsYwDoSh39YZT7fjdV_tCVFjjR-1-N9BeTrxs1S2fM4WB_DNOwF3qjpbZ-R1gxXbrItt0jdL9wmK2qQr4ict20xO-7o5XHHreXNpvIrKwTRQUzlnL9PjflkuVXMmh-OD0LPVa_mr-Aga6kSGoJCt36Ufxktrpsgqlhz46a9WZIPpAJPSQecJ_7_76lCofFqBokRaIch43c9ocDO6s1yN-s_64KcmnuFwBbPfJYnK9NEOKQUfgomPJEPLMjOIxtU6b8D5oXgQq4riee"/>
+</div>
+<div class="flex-1 overflow-hidden">
+<p class="text-sm font-bold truncate">Alex Johnson</p>
+<p class="text-xs text-slate-500">Premium Member</p>
+</div>
+<span class="material-symbols-outlined text-slate-400 text-sm">logout</span>
+</div>
+</div>
+</aside>
+<main class="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto">
+<!-- Header -->
+<header class="sticky top-0 z-10 px-8 py-6 flex items-center justify-between bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl border-b border-slate-200/50 dark:border-slate-800/50">
+<div class="flex items-center gap-4">
+<button class="lg:hidden p-2 rounded-lg bg-slate-100 dark:bg-slate-800">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<h2 class="text-xl font-bold tracking-tight">Health Overview</h2>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden md:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+<input class="bg-slate-100 dark:bg-slate-800 border-none rounded-xl pl-10 pr-4 py-2 text-sm w-64 focus:ring-2 focus:ring-primary/20" placeholder="Search records..." type="text"/>
+</div>
+<button class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+</button>
+</div>
+</header>
+<div class="p-8 max-w-7xl mx-auto w-full space-y-8">
+<!-- Hero Greeting Section -->
+<section class="relative overflow-hidden rounded-3xl p-8 lg:p-12 text-white bg-gradient-to-br from-primary via-[#2d436b] to-[#1b2c4b]">
+<div class="absolute top-0 right-0 w-1/3 h-full opacity-10 pointer-events-none">
+<svg class="w-full h-full scale-150" viewbox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+<path d="M44.7,-76.4C58.1,-69.2,69.2,-58.1,77.3,-44.7C85.4,-31.3,90.5,-15.7,89.5,-0.6C88.4,14.5,81.3,28.9,71.8,41.2C62.3,53.5,50.4,63.6,37.1,70.9C23.8,78.2,9,82.8,-5.5,83.8C-20,84.7,-34.2,82.1,-46.9,74.5C-59.6,66.9,-70.7,54.4,-77.8,40.3C-84.9,26.2,-87.9,10.6,-86.3,-4.5C-84.7,-19.6,-78.4,-34.2,-68.8,-46.2C-59.2,-58.2,-46.2,-67.6,-32.8,-74.8C-19.4,-82.1,-5.7,-87.2,9.3,-88.8C24.3,-90.4,31.3,-83.6,44.7,-76.4Z" fill="#FFFFFF" transform="translate(100 100)"></path>
+</svg>
+</div>
+<div class="relative z-10 max-w-2xl">
+<h1 class="text-4xl lg:text-5xl font-black tracking-tight mb-4">Good morning, Alex</h1>
+<p class="text-lg text-primary-200 opacity-90 mb-8">Your health metrics look stable today. You have an upcoming appointment with Dr. Sarah Smith at 2:00 PM.</p>
+<button class="bg-white text-primary px-8 py-4 rounded-2xl font-bold flex items-center gap-3 glow-button hover:bg-slate-50 transition-all active:scale-95">
+<span class="material-symbols-outlined">add_circle</span>
+                        Start New Diagnosis
+                    </button>
+</div>
+</section>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- Vitals & Scores Column -->
+<div class="lg:col-span-2 space-y-8">
+<!-- Key Vitals Cards -->
+<div>
+<div class="flex items-center justify-between mb-6">
+<h3 class="text-xl font-bold">Key Vitals</h3>
+<button class="text-sm font-semibold text-primary/70 hover:text-primary">View Detailed History</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Blood Pressure -->
+<div class="glass-card p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between mb-4">
+<div class="p-2 bg-red-50 dark:bg-red-900/20 text-red-500 rounded-lg">
+<span class="material-symbols-outlined">blood_pressure</span>
+</div>
+<span class="text-xs font-bold text-green-500 bg-green-50 dark:bg-green-900/20 px-2 py-1 rounded-full">Normal</span>
+</div>
+<div class="mb-4">
+<p class="text-slate-500 text-sm font-medium">Blood Pressure</p>
+<h4 class="text-2xl font-extrabold">120/80 <span class="text-sm font-normal text-slate-400">mmHg</span></h4>
+</div>
+<div class="h-12 bg-gradient-to-t from-red-500/10 to-transparent rounded-lg flex items-end gap-1 px-1">
+<div class="flex-1 bg-red-400 h-1/2 rounded-t-sm"></div>
+<div class="flex-1 bg-red-400 h-2/3 rounded-t-sm"></div>
+<div class="flex-1 bg-red-400 h-1/3 rounded-t-sm"></div>
+<div class="flex-1 bg-red-400 h-3/4 rounded-t-sm"></div>
+<div class="flex-1 bg-red-400 h-1/2 rounded-t-sm"></div>
+</div>
+</div>
+<!-- Heart Rate -->
+<div class="glass-card p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between mb-4">
+<div class="p-2 bg-blue-50 dark:bg-blue-900/20 text-blue-500 rounded-lg">
+<span class="material-symbols-outlined">favorite</span>
+</div>
+<span class="text-xs font-bold text-green-500 bg-green-50 dark:bg-green-900/20 px-2 py-1 rounded-full">Optimal</span>
+</div>
+<div class="mb-4">
+<p class="text-slate-500 text-sm font-medium">Heart Rate</p>
+<h4 class="text-2xl font-extrabold">72 <span class="text-sm font-normal text-slate-400">bpm</span></h4>
+</div>
+<div class="h-12 bg-gradient-to-t from-blue-500/10 to-transparent rounded-lg flex items-end gap-1 px-1">
+<div class="flex-1 bg-blue-400 h-1/2 rounded-t-sm"></div>
+<div class="flex-1 bg-blue-400 h-3/4 rounded-t-sm"></div>
+<div class="flex-1 bg-blue-400 h-1/2 rounded-t-sm"></div>
+<div class="flex-1 bg-blue-400 h-1/2 rounded-t-sm"></div>
+<div class="flex-1 bg-blue-400 h-2/3 rounded-t-sm"></div>
+</div>
+</div>
+<!-- SpO2 -->
+<div class="glass-card p-6 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between mb-4">
+<div class="p-2 bg-teal-50 dark:bg-teal-900/20 text-teal-500 rounded-lg">
+<span class="material-symbols-outlined">air</span>
+</div>
+<span class="text-xs font-bold text-green-500 bg-green-50 dark:bg-green-900/20 px-2 py-1 rounded-full">Normal</span>
+</div>
+<div class="mb-4">
+<p class="text-slate-500 text-sm font-medium">Oxygen Level</p>
+<h4 class="text-2xl font-extrabold">98 <span class="text-sm font-normal text-slate-400">%</span></h4>
+</div>
+<div class="h-12 bg-gradient-to-t from-teal-500/10 to-transparent rounded-lg flex items-end gap-1 px-1">
+<div class="flex-1 bg-teal-400 h-3/4 rounded-t-sm"></div>
+<div class="flex-1 bg-teal-400 h-3/4 rounded-t-sm"></div>
+<div class="flex-1 bg-teal-400 h-1/2 rounded-t-sm"></div>
+<div class="flex-1 bg-teal-400 h-2/3 rounded-t-sm"></div>
+<div class="flex-1 bg-teal-400 h-3/4 rounded-t-sm"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Recent Consultations List -->
+<div>
+<h3 class="text-xl font-bold mb-6">Recent Consultations</h3>
+<div class="glass-card rounded-3xl overflow-hidden shadow-sm">
+<div class="divide-y divide-slate-100 dark:divide-slate-800">
+<div class="p-6 flex flex-wrap items-center gap-6 hover:bg-slate-50 transition-colors">
+<div class="w-12 h-12 rounded-xl bg-slate-200 overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="Doctor portrait" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDUjrXiediROjgoUYXDdAMZs4TNxUOzLwtJEomMlJBw0Wjo58SN1J4jyiAXACTwrKqlIBSIwrF_NNAjI3za5qhIbtLu0ARrHkQrhwG0PdwMZwPsv_KvmOEf4S-KDpaaVLD0E6wcdeUUXMgytyuCWqOUhmTMn0TaNgxR1CgTr7blsYLyZ28lEjsNf84M7ABWVmriMlYmN0oN0N18V1NPKoYQDYwmEgw-4s29PekKt3-bq6oeRAWdZPG6nnmZbrG2BMiuN52g0l7t6nr8"/>
+</div>
+<div class="flex-1 min-w-[150px]">
+<p class="font-bold text-slate-900 dark:text-white">Dr. Sarah Smith</p>
+<p class="text-sm text-slate-500">General Practitioner</p>
+</div>
+<div class="hidden md:block">
+<p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Date</p>
+<p class="text-sm font-semibold">Oct 24, 2023</p>
+</div>
+<div>
+<span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 dark:bg-amber-900/20 text-amber-600">Follow-up</span>
+</div>
+<button class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-primary hover:text-white transition-all">
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+</button>
+</div>
+<div class="p-6 flex flex-wrap items-center gap-6 hover:bg-slate-50 transition-colors">
+<div class="w-12 h-12 rounded-xl bg-slate-200 overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="Doctor portrait" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDpHSt-bOzRpMIbJ1z93KOZaCQplUu-A20pJQ0eJ4rDuO7XxExH7U1Z1YRGeTgNWAm5VcltPJ8g2DoS5i3RU9KRJY2_LkcbI5Y0TPSESgjmAPv71CJmsUBkbeI0rzaQ2g8E4ygHlLqun00qAEExt9y8gxLBCSEuLOk0cmsWDKjaI7zJGN-Gy0XPyTNYxtpLNRioSmhpdBWrcNhPplqyZ3W8wqUn6vSxbRWLaVCN_BjxIK9PZXzuVH4xJXifQ30rN1YWT87hR2oITZ9a"/>
+</div>
+<div class="flex-1 min-w-[150px]">
+<p class="font-bold text-slate-900 dark:text-white">Dr. James Wilson</p>
+<p class="text-sm text-slate-500">Cardiologist</p>
+</div>
+<div class="hidden md:block">
+<p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Date</p>
+<p class="text-sm font-semibold">Oct 18, 2023</p>
+</div>
+<div>
+<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600">Completed</span>
+</div>
+<button class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-primary hover:text-white transition-all">
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+</button>
+</div>
+<div class="p-6 flex flex-wrap items-center gap-6 hover:bg-slate-50 transition-colors">
+<div class="w-12 h-12 rounded-xl bg-slate-200 overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="Doctor portrait" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBLa0PrNZcbG0mqBKyetD8pFb2B8yGcp3gbrY-4GCiPiwaTTdZMQE8gijgfWXDzMTwBUq_P0RxrxBeFeS2DlQVobJl35_V3zflYgp0rvy6p9D2HH1b3iDVndhuGu-iHL1AHzFrrEyXr21qBQ9K1cKl3pr0dLPu5Gz88kM_cSF9r1cZ2j1jYj2ByGLrZMkvd4m_I2DNdSFOD5IvjfW5bDDf7aMBnH82NAhWlksTYMZETsd58SP8W_dhZY4ZVDDEIKfHy9Sp6h1dWm6v5"/>
+</div>
+<div class="flex-1 min-w-[150px]">
+<p class="font-bold text-slate-900 dark:text-white">Dr. Elena Rodriguez</p>
+<p class="text-sm text-slate-500">Dermatologist</p>
+</div>
+<div class="hidden md:block">
+<p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Date</p>
+<p class="text-sm font-semibold">Oct 12, 2023</p>
+</div>
+<div>
+<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600">Completed</span>
+</div>
+<button class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-primary hover:text-white transition-all">
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Scores & Health Widget -->
+<div class="space-y-8">
+<!-- Health Score Circular Progress -->
+<div class="glass-card rounded-3xl p-8 flex flex-col items-center text-center shadow-lg">
+<h3 class="text-xl font-bold mb-8">Overall Health Score</h3>
+<div class="relative w-48 h-48 mb-8">
+<!-- Circular Progress SVG -->
+<svg class="w-full h-full -rotate-90" viewbox="0 0 100 100">
+<circle class="text-slate-100 dark:text-slate-800" cx="50" cy="50" fill="none" r="45" stroke="currentColor" stroke-width="8"></circle>
+<circle class="text-primary rounded-full" cx="50" cy="50" fill="none" r="45" stroke="currentColor" stroke-dasharray="282.7" stroke-dashoffset="42.4" stroke-width="8"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-4xl font-black">85</span>
+<span class="text-xs text-slate-500 font-bold uppercase tracking-widest">Excellent</span>
+</div>
+</div>
+<p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-6">Your health score has improved by <span class="text-green-500 font-bold">5 points</span> since your last assessment.</p>
+<div class="grid grid-cols-2 gap-4 w-full">
+<div class="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl">
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Nutrition</p>
+<p class="text-sm font-bold">92%</p>
+</div>
+<div class="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl">
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Activity</p>
+<p class="text-sm font-bold">78%</p>
+</div>
+</div>
+</div>
+<!-- Upcoming Task -->
+<div class="glass-card rounded-3xl p-6 shadow-sm border-l-4 border-primary">
+<div class="flex items-center gap-4">
+<div class="p-3 bg-primary/10 text-primary rounded-xl">
+<span class="material-symbols-outlined">medication</span>
+</div>
+<div class="flex-1">
+<h4 class="font-bold text-sm">Medication Reminder</h4>
+<p class="text-xs text-slate-500">Aspirin 81mg • 10:00 AM</p>
+</div>
+<button class="w-8 h-8 rounded-full border-2 border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-primary hover:border-primary group transition-all">
+<span class="material-symbols-outlined text-lg opacity-0 group-hover:opacity-100 text-white transition-opacity">check</span>
+</button>
+</div>
+</div>
+<!-- Health Tip -->
+<div class="bg-primary/5 dark:bg-primary/20 rounded-3xl p-8">
+<span class="material-symbols-outlined text-primary mb-4">tips_and_updates</span>
+<h4 class="font-bold mb-2">Did you know?</h4>
+<p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Walking for just 30 minutes a day can significantly reduce the risk of cardiovascular diseases.</p>
+<button class="mt-4 text-xs font-bold text-primary flex items-center gap-1 hover:underline">
+                            Read more health tips <span class="material-symbols-outlined text-xs">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

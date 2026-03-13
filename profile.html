@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CareAI - User Profile &amp; Settings</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1b2c4b",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#14181e",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "1rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 font-display">
+<div class="flex min-h-screen">
+<!-- Sidebar Navigation -->
+<aside class="w-64 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hidden lg:flex flex-col sticky top-0 h-screen">
+<div class="p-6 flex items-center gap-3">
+<div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white">
+<span class="material-symbols-outlined">health_and_safety</span>
+</div>
+<span class="text-xl font-bold text-primary dark:text-white">CareAI</span>
+</div>
+<nav class="flex-1 px-4 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-medium">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg" href="#">
+<span class="material-symbols-outlined">description</span>
+<span class="font-medium">Medical Records</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg" href="#">
+<span class="material-symbols-outlined">chat_bubble</span>
+<span class="font-medium">Messages</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg" href="#">
+<span class="material-symbols-outlined">calendar_today</span>
+<span class="font-medium">Appointments</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 bg-primary/10 text-primary dark:bg-primary/20 dark:text-white rounded-lg" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-medium">Settings</span>
+</a>
+</nav>
+<div class="p-4 border-t border-slate-200 dark:border-slate-800">
+<div class="bg-primary rounded-xl p-4 text-white">
+<p class="text-xs font-semibold uppercase tracking-wider opacity-80">Current Plan</p>
+<p class="text-sm font-bold mt-1">Premium Member</p>
+<button class="w-full mt-3 bg-white/20 hover:bg-white/30 py-2 rounded-lg text-xs font-bold transition-colors">Upgrade Plan</button>
+</div>
+<div class="mt-4 flex items-center gap-3 px-2">
+<div class="w-10 h-10 rounded-full bg-slate-300 bg-cover bg-center" data-alt="Portrait of Alex Johnson professional photo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuALL7Ia-wcFzMjgVXz1wOcSdOEPSL_5-Wry8nRnw6CRVy5TZLtKABmXIRTd3BrxnUgCTbTX43PHYqML-3jermTHgckjf0GYBAlYCYLbbKqF4vqVAn7Kh6JoAHSqNAfQM1v-wkS8iJHWXXwh2kRWpLT-mOczTSTstx2xb99qkZXyEmy3pys-ULXYDW4uznQAxG1ZepZTtGDZ_mqc09BxIap2uUEr_ENrzJIJINDh80zhWHDOVn7ooWTlBqaj0K5lUDrMRPu1Yy3yuzuI')"></div>
+<div class="overflow-hidden">
+<p class="text-sm font-bold truncate">Alex Johnson</p>
+<p class="text-xs text-slate-500 truncate">alex.j@careai.com</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 min-w-0 overflow-auto">
+<header class="h-16 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md sticky top-0 z-10 px-8 flex items-center justify-between">
+<h2 class="text-lg font-bold">Account Settings</h2>
+<div class="flex items-center gap-4">
+<button class="p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="bg-primary text-white px-4 py-2 rounded-lg text-sm font-bold">Save Changes</button>
+</div>
+</header>
+<div class="max-w-5xl mx-auto p-8">
+<!-- Profile Header Section -->
+<section class="mb-10">
+<div class="flex flex-col md:flex-row gap-8 items-start md:items-center">
+<div class="relative">
+<div class="w-32 h-32 rounded-full border-4 border-white dark:border-slate-800 shadow-xl bg-cover bg-center" data-alt="Alex Johnson profile picture close up" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuANcazMCCaRi4Tt0gHhFIRGGJHRsLJ9JeHx22-80jvKQ-fqYa4aVLvhyAv3NQ5XyYo9S2tvmjFDNmISnI_rYwTwZScdfLbeNAKzcvL8baXhMOnZSSwGG06jchHN24s7YzowPiUkeKUmcXDZltCMBJ81HX66zSv9Y6xtHGdnrVZ1CrBui2q2WBjZ4b9bckFT984Heip1_YRUF7suHnIXbehnUSRX55q5xjG6VF4c-SoeixE79iuQxPAWMfohk80oIc9gqp6AjkozmYAI')"></div>
+<button class="absolute bottom-0 right-0 p-2 bg-primary text-white rounded-full shadow-lg border-2 border-white dark:border-slate-900">
+<span class="material-symbols-outlined text-sm">photo_camera</span>
+</button>
+</div>
+<div class="flex-1">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div>
+<h1 class="text-3xl font-bold">Alex Johnson</h1>
+<p class="text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-2">
+                                    Patient ID: <span class="font-mono font-bold text-primary dark:text-primary/80">#CA-99281</span>
+<span class="w-1 h-1 bg-slate-300 rounded-full"></span>
+                                    Member since Jan 2021
+                                </p>
+</div>
+<div class="flex gap-2">
+<button class="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-sm font-semibold transition-colors">Edit Profile</button>
+<button class="px-4 py-2 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-sm font-semibold transition-colors">Download Data</button>
+</div>
+</div>
+<div class="flex gap-6 mt-6 overflow-x-auto pb-2">
+<a class="text-sm font-bold border-b-2 border-primary pb-2 text-primary" href="#">Personal Details</a>
+<a class="text-sm font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 pb-2" href="#">Medical Records</a>
+<a class="text-sm font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 pb-2" href="#">Insurance &amp; Billing</a>
+<a class="text-sm font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 pb-2" href="#">Privacy &amp; Security</a>
+</div>
+</div>
+</div>
+</section>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- Left Column: Details -->
+<div class="lg:col-span-2 space-y-8">
+<!-- Medical Highlights -->
+<div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+<h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">analytics</span>
+                            Medical History Highlights
+                        </h3>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+<div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
+<div class="text-rose-500 mb-2">
+<span class="material-symbols-outlined">water_drop</span>
+</div>
+<p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Blood Type</p>
+<p class="text-lg font-bold">A Positive</p>
+</div>
+<div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
+<div class="text-amber-500 mb-2">
+<span class="material-symbols-outlined">warning</span>
+</div>
+<p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Allergies</p>
+<p class="text-lg font-bold">Penicillin, Peanuts</p>
+</div>
+<div class="p-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
+<div class="text-blue-500 mb-2">
+<span class="material-symbols-outlined">vital_signs</span>
+</div>
+<p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Chronic</p>
+<p class="text-lg font-bold">Mild Asthma</p>
+</div>
+</div>
+</div>
+<!-- Insurance Information -->
+<div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+<div class="flex justify-between items-center mb-6">
+<h3 class="text-lg font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">payments</span>
+                                Insurance Information
+                            </h3>
+<button class="text-primary text-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">add</span> Add New
+                            </button>
+</div>
+<div class="flex items-center gap-6 p-6 rounded-xl bg-gradient-to-br from-primary to-slate-800 text-white relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-8 opacity-10">
+<span class="material-symbols-outlined text-8xl">verified_user</span>
+</div>
+<div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between w-full gap-4">
+<div class="space-y-4">
+<div>
+<p class="text-xs opacity-70 uppercase font-bold tracking-widest">Provider</p>
+<p class="text-xl font-bold">Blue Shield Global Premium</p>
+</div>
+<div class="grid grid-cols-2 gap-8">
+<div>
+<p class="text-xs opacity-70 uppercase font-bold tracking-widest">Policy ID</p>
+<p class="font-mono font-bold tracking-wider">BSG-7749221-X</p>
+</div>
+<div>
+<p class="text-xs opacity-70 uppercase font-bold tracking-widest">Expiry</p>
+<p class="font-bold tracking-wider">12 / 2025</p>
+</div>
+</div>
+</div>
+<div class="bg-white/20 backdrop-blur-md rounded-lg p-3 border border-white/30 self-start md:self-center">
+<p class="text-[10px] uppercase font-bold opacity-80 mb-1">Status</p>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
+<span class="text-sm font-bold uppercase">Active</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Notification Settings -->
+<div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+<h3 class="text-lg font-bold mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">notifications_active</span>
+                            Notification Preferences
+                        </h3>
+<div class="space-y-6">
+<div class="flex items-center justify-between">
+<div>
+<p class="font-bold">Appointment Reminders</p>
+<p class="text-sm text-slate-500">Get notified 24 hours before your visit</p>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="flex items-center justify-between">
+<div>
+<p class="font-bold">New Lab Results</p>
+<p class="text-sm text-slate-500">Instant alert when doctors upload findings</p>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="flex items-center justify-between opacity-60">
+<div>
+<p class="font-bold">Newsletter &amp; Updates</p>
+<p class="text-sm text-slate-500">Weekly health tips and CareAI news</p>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Security & Contacts -->
+<div class="space-y-8">
+<!-- Emergency Contacts -->
+<div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+<div class="flex justify-between items-center mb-4">
+<h3 class="text-lg font-bold">Emergency Contacts</h3>
+<button class="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md">
+<span class="material-symbols-outlined text-slate-400">more_horiz</span>
+</button>
+</div>
+<div class="space-y-4">
+<div class="flex items-center gap-3 p-3 rounded-lg border border-slate-100 dark:border-slate-800 hover:border-primary/30 transition-colors">
+<div class="w-10 h-10 rounded-full bg-slate-200 bg-cover bg-center" data-alt="Portrait of Sarah Johnson emergency contact" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuB_B7JXjztLbadGbkWJmL4O2u-OjdUukKp9GKi9V6RJhcfb5RPH_5Pb0Y9sAaRiEsYBT-Fh575YCXGt-uWuoRBQAKw30HZSf_Iy1gJPrgrwrrbflrVHRfbd-NMkbPRocdc5QMKKeYWmtDDjLPW2XZqW5FsBSV4pdnzLAIBnDYKKuMOZ3QWfYVWHW2zu8Q9N21no1qZvMfMmsq9rWkuz2jqUA6vB9gTAu6-BF926wxj6qzkxTuHClhYt-VzS8Mv8WUGbAJBjJY5_-Ot7')"></div>
+<div class="flex-1 min-w-0">
+<p class="text-sm font-bold truncate">Sarah Johnson</p>
+<p class="text-xs text-slate-500 font-medium">Spouse • (555) 123-4567</p>
+</div>
+<button class="p-2 text-primary hover:bg-primary/10 rounded-full">
+<span class="material-symbols-outlined text-lg">call</span>
+</button>
+</div>
+<div class="flex items-center gap-3 p-3 rounded-lg border border-slate-100 dark:border-slate-800 hover:border-primary/30 transition-colors">
+<div class="w-10 h-10 rounded-full bg-slate-200 bg-cover bg-center" data-alt="Portrait of Michael Chen emergency contact" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBXWCZWC4n4r9PZTUnKz598QhouLQUe6tR6e0geibkI0yyCDTUJJGKJYsgXUPKe8Ekpuh-qqJoDfFN8egu142zSjq0f9p_lM3dcEllOopYGyf7dntYfx278Z83ar-aqRDWthBNoUI8hU52RV2HcnHS7rW-JvaaTyGXWFXKcfFULVlGSpB0f2SPUeDvWyP9T_fKKEq03RW5-7afunrKCDZZdSIUXddD0lHb2jFfqobeyCquythJAFmawQP8TeOA5kCpkowTkIlCI8kUg')"></div>
+<div class="flex-1 min-w-0">
+<p class="text-sm font-bold truncate">Michael Chen</p>
+<p class="text-xs text-slate-500 font-medium">Brother • (555) 987-6543</p>
+</div>
+<button class="p-2 text-primary hover:bg-primary/10 rounded-full">
+<span class="material-symbols-outlined text-lg">call</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Security Section -->
+<div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+<h3 class="text-lg font-bold mb-4">Account Security</h3>
+<div class="space-y-4">
+<div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">lock_reset</span>
+<span class="text-sm font-medium">Two-Factor Auth</span>
+</div>
+<span class="text-xs font-bold text-emerald-600 bg-emerald-100 dark:bg-emerald-900/30 px-2 py-1 rounded">ON</span>
+</div>
+<div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">fingerprint</span>
+<span class="text-sm font-medium">Biometric Login</span>
+</div>
+<span class="text-xs font-bold text-slate-400 bg-slate-200 dark:bg-slate-700 px-2 py-1 rounded">OFF</span>
+</div>
+<button class="w-full py-3 text-sm font-bold border-2 border-slate-100 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors mt-2">
+                                Change Password
+                            </button>
+</div>
+</div>
+<!-- AI Assistant Tips -->
+<div class="bg-primary/5 dark:bg-primary/10 p-6 rounded-xl border border-primary/10">
+<div class="flex gap-3 items-start">
+<div class="p-2 bg-primary rounded-lg text-white">
+<span class="material-symbols-outlined text-sm">auto_awesome</span>
+</div>
+<div>
+<p class="text-sm font-bold text-primary dark:text-slate-200">AI Privacy Tip</p>
+<p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+                                    "Your medical data is encrypted with AES-256. Only you and your authorized physicians can decrypt this information."
+                                </p>
+<button class="text-primary text-[10px] font-bold uppercase mt-2 hover:underline">Manage Permissions</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Danger Zone -->
+<div class="mt-12 p-8 border-t border-slate-200 dark:border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6">
+<div>
+<h4 class="text-lg font-bold text-rose-600">Danger Zone</h4>
+<p class="text-sm text-slate-500">Permanently delete your account and all health records</p>
+</div>
+<button class="px-6 py-3 border-2 border-rose-200 dark:border-rose-900/30 text-rose-600 font-bold rounded-xl hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors">
+                    Delete Account
+                </button>
+</div>
+</div>
+</main>
+</div>
+</body></html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1b2c4b",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#14181e",
+                    },
+                    fontFamily: {
+                        "display": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<title>Modern Lab Report Analysis</title>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100">
+<div class="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden">
+<div class="layout-container flex h-full grow flex-col">
+<!-- Top Navigation Bar -->
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-3 lg:px-10">
+<div class="flex items-center gap-4 text-primary">
+<div class="size-8 flex items-center justify-center bg-primary rounded-lg text-white">
+<span class="material-symbols-outlined">biotech</span>
+</div>
+<h2 class="text-slate-900 dark:text-slate-100 text-lg font-bold leading-tight tracking-[-0.015em]">Lab Analysis AI</h2>
+</div>
+<div class="flex flex-1 justify-end gap-4">
+<div class="flex gap-2">
+<button class="flex size-10 cursor-pointer items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="flex size-10 cursor-pointer items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 border-2 border-primary/20" data-alt="Doctor profile picture icon" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAmx6KKjHfQJEa-rkxhRarUu5b6zpVh3RbwMOdo8XmDnzzJ6SARgzFoJfFWnyCkDWSh1m7YAXUFts5zzZ7KweqdU-sdSoWWAGtinE6W9UoiyCsaiyxMqhDfv7yRqx7yJiGEMH-_aOY1kaGG6M0fgAd3GHzps-lVn-xmWzRt5z8JMPjXwfMdVkV103piaqP-MVDfu8iakBOfJ1givWkvdeo0DM3Jx3pIBHCagfuMCzNSXrDlt0wxwCm9daZqzmAXZaqzB8y5cMu1UR5O");'></div>
+</div>
+</header>
+<main class="flex flex-1 overflow-hidden">
+<!-- Sidebar -->
+<aside class="hidden lg:flex w-64 flex-col border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+<div class="flex flex-col gap-2">
+<div class="flex items-center gap-3 px-3 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer">
+<span class="material-symbols-outlined">dashboard</span>
+<p class="text-sm font-medium leading-normal">Dashboard</p>
+</div>
+<div class="flex items-center gap-3 px-3 py-2 rounded-xl bg-primary text-white">
+<span class="material-symbols-outlined">upload_file</span>
+<p class="text-sm font-medium leading-normal">New Analysis</p>
+</div>
+<div class="flex items-center gap-3 px-3 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer">
+<span class="material-symbols-outlined">history</span>
+<p class="text-sm font-medium leading-normal">Past Reports</p>
+</div>
+<div class="flex items-center gap-3 px-3 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer">
+<span class="material-symbols-outlined">insights</span>
+<p class="text-sm font-medium leading-normal">Health Trends</p>
+</div>
+</div>
+<div class="mt-auto pt-4 border-t border-slate-200 dark:border-slate-800">
+<div class="flex items-center gap-3 px-3 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer">
+<span class="material-symbols-outlined">settings</span>
+<p class="text-sm font-medium leading-normal">Settings</p>
+</div>
+</div>
+</aside>
+<!-- Content Area -->
+<div class="flex flex-1 flex-col overflow-y-auto bg-background-light dark:bg-background-dark p-6 lg:p-10">
+<div class="max-w-5xl mx-auto w-full space-y-8">
+<!-- Header Section -->
+<div class="flex flex-col gap-2">
+<h1 class="text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight">Report Analysis</h1>
+<p class="text-slate-500 dark:text-slate-400">Upload and parse your blood work or diagnostic results instantly.</p>
+</div>
+<!-- Upload Zone -->
+<div class="bg-white dark:bg-slate-900 rounded-xl border-2 border-dashed border-primary/30 dark:border-primary/50 p-12 transition-all hover:border-primary">
+<div class="flex flex-col items-center text-center gap-6">
+<div class="size-20 flex items-center justify-center rounded-full bg-primary/5 text-primary">
+<span class="material-symbols-outlined !text-5xl">cloud_upload</span>
+</div>
+<div class="space-y-2">
+<h3 class="text-xl font-bold text-slate-900 dark:text-slate-100">Upload Lab Report</h3>
+<p class="text-slate-500 dark:text-slate-400 max-w-sm">Drag and drop your PDF, JPG, or PNG here. Our AI will automatically extract key biomarkers.</p>
+</div>
+<button class="bg-primary text-white px-8 py-3 rounded-xl font-bold hover:opacity-90 transition-all flex items-center gap-2">
+<span class="material-symbols-outlined">add</span>
+                                    Select Files
+                                </button>
+</div>
+</div>
+<!-- Progress Section -->
+<div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+<div class="flex justify-between items-center mb-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">analytics</span>
+<span class="font-semibold">Parsing biomarkers...</span>
+</div>
+<span class="text-primary font-bold">78%</span>
+</div>
+<div class="h-3 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[78%] transition-all duration-500"></div>
+</div>
+<p class="text-xs text-slate-500 dark:text-slate-400 mt-4 italic">Extracting Glucose, Cholesterol, and Vitamin D levels...</p>
+</div>
+<!-- Extracted Data Table -->
+<div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+<div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
+<h3 class="font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider text-xs">Extracted Results</h3>
+<div class="flex gap-2">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">
+                                        4 Normal
+                                    </span>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400">
+                                        1 Abnormal
+                                    </span>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="text-xs text-slate-400 dark:text-slate-500 uppercase border-b border-slate-100 dark:border-slate-800">
+<th class="px-6 py-4 font-semibold">Test Name</th>
+<th class="px-6 py-4 font-semibold">Result</th>
+<th class="px-6 py-4 font-semibold">Reference Range</th>
+<th class="px-6 py-4 font-semibold">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30">
+<td class="px-6 py-4 font-medium">Hemoglobin A1c</td>
+<td class="px-6 py-4">5.4%</td>
+<td class="px-6 py-4 text-slate-500">4.0 - 5.6%</td>
+<td class="px-6 py-4">
+<span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-800">Normal</span>
+</td>
+</tr>
+<tr class="bg-slate-50/50 dark:bg-slate-800/10 hover:bg-slate-50 dark:hover:bg-slate-800/30">
+<td class="px-6 py-4 font-medium">Vitamin D, 25-Hydroxy</td>
+<td class="px-6 py-4 text-red-600 font-bold">18 ng/mL</td>
+<td class="px-6 py-4 text-slate-500">30 - 100 ng/mL</td>
+<td class="px-6 py-4">
+<span class="px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 dark:bg-rose-900/20 dark:text-rose-400 border border-rose-100 dark:border-rose-800">Abnormal</span>
+</td>
+</tr>
+<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30">
+<td class="px-6 py-4 font-medium">Total Cholesterol</td>
+<td class="px-6 py-4">182 mg/dL</td>
+<td class="px-6 py-4 text-slate-500">&lt; 200 mg/dL</td>
+<td class="px-6 py-4">
+<span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-800">Normal</span>
+</td>
+</tr>
+<tr class="bg-slate-50/50 dark:bg-slate-800/10 hover:bg-slate-50 dark:hover:bg-slate-800/30">
+<td class="px-6 py-4 font-medium">Creatinine</td>
+<td class="px-6 py-4">0.95 mg/dL</td>
+<td class="px-6 py-4 text-slate-500">0.70 - 1.30 mg/dL</td>
+<td class="px-6 py-4">
+<span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-800">Normal</span>
+</td>
+</tr>
+<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30">
+<td class="px-6 py-4 font-medium">Iron, Serum</td>
+<td class="px-6 py-4">95 ug/dL</td>
+<td class="px-6 py-4 text-slate-500">38 - 169 ug/dL</td>
+<td class="px-6 py-4">
+<span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-800">Normal</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="h-24"></div> <!-- Spacer for FAB -->
+</div>
+</div>
+</main>
+<!-- Floating Action Button -->
+<div class="fixed bottom-8 right-8 z-50">
+<button class="flex items-center gap-3 bg-primary text-white px-6 py-4 rounded-full shadow-2xl hover:scale-105 transition-all active:scale-95 group">
+<span class="font-bold">Confirm &amp; Save Analysis</span>
+<span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">send</span>
+</button>
+</div>
+</div>
+</div>
+</body></html>

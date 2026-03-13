@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CareAI - Appointment Management</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1b2c4b",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#14181e",
+                    },
+                    fontFamily: {
+                        "display": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            font-size: 24px;
+        }
+        .material-symbols-outlined.fill {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100">
+<div class="flex h-screen overflow-hidden">
+<!-- Sidebar Navigation -->
+<aside class="w-64 border-r border-primary/10 bg-white dark:bg-background-dark flex flex-col shrink-0">
+<div class="p-6 flex items-center gap-3">
+<div class="size-10 rounded-full bg-primary flex items-center justify-center text-white">
+<span class="material-symbols-outlined">health_and_safety</span>
+</div>
+<div>
+<h1 class="text-primary dark:text-slate-100 text-lg font-bold leading-none">CareAI</h1>
+<p class="text-slate-500 text-xs mt-1">Medical Management</p>
+</div>
+</div>
+<nav class="flex-1 px-4 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-primary/5 transition-colors" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-sm font-medium">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary text-white shadow-sm transition-colors" href="#">
+<span class="material-symbols-outlined fill">calendar_today</span>
+<span class="text-sm font-medium">Appointments</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-primary/5 transition-colors" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="text-sm font-medium">Patients</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-primary/5 transition-colors" href="#">
+<span class="material-symbols-outlined">chat_bubble</span>
+<span class="text-sm font-medium">Messages</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-primary/5 transition-colors" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span class="text-sm font-medium">Analytics</span>
+</a>
+</nav>
+<div class="p-4 border-t border-primary/10">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-primary/5 transition-colors" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-sm font-medium">Settings</span>
+</a>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col overflow-y-auto">
+<!-- Header -->
+<header class="h-20 border-b border-primary/10 bg-white/50 dark:bg-background-dark/50 backdrop-blur-md px-8 flex items-center justify-between sticky top-0 z-10">
+<div>
+<h2 class="text-2xl font-bold text-primary dark:text-slate-100">Appointments</h2>
+<p class="text-sm text-slate-500">Manage your medical schedule and patient visits</p>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 text-slate-500 hover:bg-primary/5 rounded-full transition-colors relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 size-2 bg-red-500 rounded-full border-2 border-white dark:border-background-dark"></span>
+</button>
+<button class="bg-primary text-white px-5 py-2.5 rounded-lg font-bold text-sm flex items-center gap-2 shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all">
+<span class="material-symbols-outlined text-base">add</span>
+                        Book New Appointment
+                    </button>
+</div>
+</header>
+<div class="p-8 space-y-8">
+<!-- Filters and Quick Actions -->
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-center gap-2">
+<div class="bg-white dark:bg-slate-800 border border-primary/10 rounded-lg flex p-1">
+<button class="px-4 py-1.5 rounded-md text-sm font-bold bg-primary text-white">Upcoming</button>
+<button class="px-4 py-1.5 rounded-md text-sm font-medium text-slate-500 hover:text-primary transition-colors">Past</button>
+</div>
+<div class="relative group">
+<button class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 border border-primary/10 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300">
+<span class="material-symbols-outlined text-lg">filter_alt</span>
+                                All Departments
+                                <span class="material-symbols-outlined text-lg">expand_more</span>
+</button>
+</div>
+<div class="relative group">
+<button class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 border border-primary/10 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300">
+<span class="material-symbols-outlined text-lg">star</span>
+                                All Doctors
+                                <span class="material-symbols-outlined text-lg">expand_more</span>
+</button>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+<input class="pl-10 pr-4 py-2 border-primary/10 bg-white dark:bg-slate-800 rounded-lg text-sm focus:ring-primary focus:border-primary w-64" placeholder="Search appointments..." type="text"/>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+<!-- Calendar View Section -->
+<div class="xl:col-span-1 space-y-6">
+<div class="bg-white dark:bg-slate-800 rounded-xl border border-primary/10 p-6 shadow-sm">
+<div class="flex items-center justify-between mb-6">
+<button class="p-1 hover:bg-primary/5 rounded-full transition-colors">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<h3 class="font-bold text-lg text-primary dark:text-slate-100">October 2023</h3>
+<button class="p-1 hover:bg-primary/5 rounded-full transition-colors">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+<div class="grid grid-cols-7 gap-y-2 text-center mb-2">
+<span class="text-xs font-bold text-slate-400">S</span>
+<span class="text-xs font-bold text-slate-400">M</span>
+<span class="text-xs font-bold text-slate-400">T</span>
+<span class="text-xs font-bold text-slate-400">W</span>
+<span class="text-xs font-bold text-slate-400">T</span>
+<span class="text-xs font-bold text-slate-400">F</span>
+<span class="text-xs font-bold text-slate-400">S</span>
+</div>
+<div class="grid grid-cols-7 gap-y-1">
+<!-- Calendar Days -->
+<button class="h-10 w-full text-sm text-slate-300">24</button>
+<button class="h-10 w-full text-sm text-slate-300">25</button>
+<button class="h-10 w-full text-sm text-slate-300">26</button>
+<button class="h-10 w-full text-sm text-slate-300">27</button>
+<button class="h-10 w-full text-sm text-slate-300">28</button>
+<button class="h-10 w-full text-sm text-slate-300">29</button>
+<button class="h-10 w-full text-sm text-slate-300">30</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">1</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">2</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">3</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">4</button>
+<button class="h-10 w-full text-sm font-bold bg-primary text-white rounded-lg shadow-md shadow-primary/20">5</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors relative">
+                                    6
+                                    <span class="absolute bottom-1 left-1/2 -translate-x-1/2 size-1 bg-primary rounded-full"></span>
+</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">7</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors relative">
+                                    8
+                                    <span class="absolute bottom-1 left-1/2 -translate-x-1/2 size-1 bg-primary rounded-full"></span>
+</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">9</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">10</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors relative">
+                                    11
+                                    <span class="absolute bottom-1 left-1/2 -translate-x-1/2 size-1 bg-primary rounded-full"></span>
+</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">12</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">13</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">14</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">15</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">16</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">17</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">18</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">19</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">20</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">21</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">22</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">23</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">24</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">25</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">26</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">27</button>
+<button class="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">28</button>
+</div>
+</div>
+<div class="bg-primary/5 dark:bg-primary/20 rounded-xl p-6 border border-primary/10">
+<h4 class="font-bold text-primary dark:text-slate-100 mb-2">Scheduling Tips</h4>
+<p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                                Avoid booking more than 4 procedures per day. Remember to leave 15-minute buffers between complex consultations.
+                            </p>
+</div>
+</div>
+<!-- Appointment List Section -->
+<div class="xl:col-span-2 space-y-6">
+<div class="flex items-center justify-between">
+<h3 class="font-bold text-lg text-slate-900 dark:text-slate-100">Schedule for Today</h3>
+<span class="text-sm font-medium text-primary bg-primary/10 px-3 py-1 rounded-full">4 Appointments</span>
+</div>
+<div class="space-y-4">
+<!-- Appointment Card 1 -->
+<div class="bg-white dark:bg-slate-800 p-5 rounded-xl border border-primary/10 shadow-sm hover:border-primary/30 transition-all group">
+<div class="flex items-start justify-between">
+<div class="flex gap-4">
+<div class="size-12 rounded-lg bg-center bg-cover bg-no-repeat shrink-0" data-alt="Female doctor in white coat smiling" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAnNLMtJOHxSfEbAnCMnJNsTQRc_Dpz-EIZ4rZuRasghT_a0bi60u4BIKrfnko54TAZKyUXstk9HYhAqG0g_bsqBF2lWBwGuk5vmaTYX1L5YobEdo2WfQeL0gRdKMv1xTm4yxICt88jj4l2jFJLK4n-oWnpPfSBkUit1KVqd8yPbaYOACvZZUTebk6_q8M4n9FueMCOBEHkB3f4MqY9V-67A1EJQFLLN7VS2gehoYfAv4v3Et-Kn8D3WPz3697Ow-WH8gJgrViyVrVC');"></div>
+<div>
+<div class="flex items-center gap-2 mb-1">
+<h4 class="font-bold text-slate-900 dark:text-slate-100">Sarah Smith, MD</h4>
+<span class="px-2 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">Cardiology</span>
+</div>
+<p class="text-sm text-slate-500 mb-3 flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">schedule</span>
+                                                09:00 AM - 09:45 AM
+                                            </p>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-slate-400">person</span>
+<span class="text-xs font-medium text-slate-700 dark:text-slate-300">Patient: Robert Fox</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-slate-400">meeting_room</span>
+<span class="text-xs font-medium text-slate-700 dark:text-slate-300">Room 402</span>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col items-end gap-3">
+<span class="px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">Confirmed</span>
+<button class="text-slate-400 hover:text-primary transition-colors opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Appointment Card 2 -->
+<div class="bg-white dark:bg-slate-800 p-5 rounded-xl border border-primary/10 shadow-sm hover:border-primary/30 transition-all group">
+<div class="flex items-start justify-between">
+<div class="flex gap-4">
+<div class="size-12 rounded-lg bg-center bg-cover bg-no-repeat shrink-0" data-alt="Male doctor with stethoscope looking professional" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDn3d09mwi2oOAJxxPal5LGkKxGBiEXY4VarNT06RTNYAHY8-PSE22RJUD7LkxIh1lmc-PexJgIF_WNeRfS9Za_Obne81NpHogjhmiAQE1NJbNzXp94SIGmJVyeMw01E-z8wYAiB7ejOY4q7gE9OiiukX9omytZOu_-9U5jNWq5Q8fJsUSQlVb79PCg140h9YWQFZpxCupE4JyqP91-4SytWHwbd1S7O3DxTxwD9gsz3KrSe3rsl8sGZCddnrTDKChmDRQuyfOnppN8');"></div>
+<div>
+<div class="flex items-center gap-2 mb-1">
+<h4 class="font-bold text-slate-900 dark:text-slate-100">James Wilson, MD</h4>
+<span class="px-2 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">Neurology</span>
+</div>
+<p class="text-sm text-slate-500 mb-3 flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">schedule</span>
+                                                11:30 AM - 12:15 PM
+                                            </p>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-slate-400">person</span>
+<span class="text-xs font-medium text-slate-700 dark:text-slate-300">Patient: Jenny Wilson</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-slate-400">meeting_room</span>
+<span class="text-xs font-medium text-slate-700 dark:text-slate-300">Room 108</span>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col items-end gap-3">
+<span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">Pending</span>
+<button class="text-slate-400 hover:text-primary transition-colors opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Appointment Card 3 -->
+<div class="bg-white dark:bg-slate-800 p-5 rounded-xl border border-primary/10 shadow-sm hover:border-primary/30 transition-all group">
+<div class="flex items-start justify-between">
+<div class="flex gap-4">
+<div class="size-12 rounded-lg bg-center bg-cover bg-no-repeat shrink-0" data-alt="Medical professional at a clinic" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC6P0IikqXAHmXbgIKzuLXIg8tTNHjM12JW_joRQGwyQVALngRxoTxTl2sODK9HLOsvC8nGFQklYEpplhCOq0Mr1xkro6wq_Jo3fyFYxHTaAINHI0sFKhqQuNH1aGeB1lCRkiZXye1KyPPZc9U8KNX5HTzogYjEEKUi6DEDZbM6gMLH4TWjT4-4e7KJNqnJd9bWnj-xCQVQ1AWp3i2VGMqSK_UVazPJGpoeEXx2GF74Ujypq8LMgSlrjof3tivOMcvJE57CPATlj6Os');"></div>
+<div>
+<div class="flex items-center gap-2 mb-1">
+<h4 class="font-bold text-slate-900 dark:text-slate-100">Emily Chen, MD</h4>
+<span class="px-2 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400">General Practice</span>
+</div>
+<p class="text-sm text-slate-500 mb-3 flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">schedule</span>
+                                                02:00 PM - 02:30 PM
+                                            </p>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-slate-400">person</span>
+<span class="text-xs font-medium text-slate-700 dark:text-slate-300">Patient: Guy Hawkins</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-slate-400">meeting_room</span>
+<span class="text-xs font-medium text-slate-700 dark:text-slate-300">Virtual Call</span>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col items-end gap-3">
+<span class="px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">Confirmed</span>
+<button class="text-slate-400 hover:text-primary transition-colors opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Appointment Card 4 -->
+<div class="bg-white dark:bg-slate-800 p-5 rounded-xl border border-primary/10 shadow-sm hover:border-primary/30 transition-all group">
+<div class="flex items-start justify-between">
+<div class="flex gap-4">
+<div class="size-12 rounded-lg bg-center bg-cover bg-no-repeat shrink-0" data-alt="Professional doctor in a hospital setting" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBqjNXOcws2F5g_02ErB6qvBRpz9Bc8OFtR0Gc9Wop3bD9p6KsgXUQkUcMjm2dkaZ04RhVIhtTCI5f8olj4eYNBd3xBS8weg0VVU9Z06Q_yxdfyVwnjrP9HOroc8FxwKX41J7S4paahGa9dhawtyilvialQkO9eiEw64deJxb4mD1veyqEVwlFKcnwPB-6NjdLchyz7uYatfN8EvRsDdxcu7BKclz7aIfSLj-dc4NwEaLqJWP6JJE5vqzXE2DlGMU_1FKNYRHTYA9nU');"></div>
+<div>
+<div class="flex items-center gap-2 mb-1">
+<h4 class="font-bold text-slate-900 dark:text-slate-100">Michael Ross, MD</h4>
+<span class="px-2 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400">Orthopedics</span>
+</div>
+<p class="text-sm text-slate-500 mb-3 flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">schedule</span>
+                                                04:15 PM - 05:00 PM
+                                            </p>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-slate-400">person</span>
+<span class="text-xs font-medium text-slate-700 dark:text-slate-300">Patient: Arlene McCoy</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-slate-400">meeting_room</span>
+<span class="text-xs font-medium text-slate-700 dark:text-slate-300">Room 312</span>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col items-end gap-3">
+<span class="px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400">Late</span>
+<button class="text-slate-400 hover:text-primary transition-colors opacity-0 group-hover:opacity-100">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>
