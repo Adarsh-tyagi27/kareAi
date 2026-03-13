@@ -1,7 +1,32 @@
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
-export default function Hero() {
+const formatAppointmentDateLabel = (dateValue) => {
+  if (!dateValue) {
+    return '';
+  }
+
+  const parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(dateValue)
+    ? new Date(`${dateValue}T00:00:00`)
+    : new Date(dateValue);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return dateValue;
+  }
+
+  return parsedDate.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric'
+  });
+};
+
+export default function Hero({ nextAppointment }) {
   const navigate = useNavigate();
+  const { currentUser } = useAuth();
+  const firstName = currentUser?.name?.trim().split(/\s+/)[0] || 'there';
+  const appointmentMessage = nextAppointment
+    ? `Your next appointment is with ${nextAppointment.doctorName || 'your doctor'} on ${formatAppointmentDateLabel(nextAppointment.date)} at ${nextAppointment.time || 'TBD'}.`
+    : 'No upcoming appointments right now. Book one to stay on top of your health.';
 
   return (
     <section className="relative overflow-hidden rounded-3xl p-8 lg:p-12 text-white bg-gradient-to-br from-primary via-[#2d436b] to-[#1b2c4b]">
@@ -11,8 +36,8 @@ export default function Hero() {
         </svg>
       </div>
       <div className="relative z-10 max-w-2xl">
-        <h1 className="text-4xl lg:text-5xl font-black tracking-tight mb-4">Good morning, Alex</h1>
-        <p className="text-lg text-[#b8c9e6] opacity-90 mb-8">Your health metrics look stable today. You have an upcoming appointment with Dr. Sarah Smith at 2:00 PM.</p>
+        <h1 className="text-4xl lg:text-5xl font-black tracking-tight mb-4">Good morning, {firstName}</h1>
+        <p className="text-lg text-[#b8c9e6] opacity-90 mb-8">{appointmentMessage}</p>
         <button 
           onClick={() => navigate('/diagnosis')}
           className="bg-white text-primary px-8 py-4 rounded-2xl font-bold flex items-center gap-3 glow-button hover:bg-slate-50 transition-all active:scale-95"

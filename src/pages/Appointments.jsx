@@ -1,42 +1,227 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useAuth } from '../context/AuthContext';
+
+const DEFAULT_FORM_DATA = {
+  patientName: '',
+  doctorName: 'Dr. House',
+  date: '',
+  time: '10:00 AM',
+  reason: '',
+  status: 'Pending'
+};
+
+const WEEKDAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const DEPARTMENT_BY_DOCTOR = {
+  'Dr. House': 'Internal Medicine',
+  'Dr. Sarah Smith': 'General Medicine',
+  'Dr. James Wilson': 'Cardiology',
+  'Dr. Elena Rodriguez': 'Dermatology'
+};
+
+const formatDateInput = (date) => {
+  const year = date.getFullYear();
+  const month = `${date.getMonth() + 1}`.padStart(2, '0');
+  const day = `${date.getDate()}`.padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+const formatDateLabel = (value) => {
+  if (!value) {
+    return '';
+  }
+
+  return new Date(`${value}T00:00:00`).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  });
+};
+
+const buildCalendarDays = (monthDate) => {
+  const startOfMonth = new Date(monthDate.getFullYear(), monthDate.getMonth(), 1);
+  const endOfMonth = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 0);
+  const calendarStart = new Date(startOfMonth);
+  calendarStart.setDate(startOfMonth.getDate() - startOfMonth.getDay());
+  const calendarEnd = new Date(endOfMonth);
+  calendarEnd.setDate(endOfMonth.getDate() + (6 - endOfMonth.getDay()));
+
+  const days = [];
+  const cursor = new Date(calendarStart);
+
+  while (cursor <= calendarEnd) {
+    days.push({
+      iso: formatDateInput(cursor),
+      dayOfMonth: cursor.getDate(),
+      inCurrentMonth: cursor.getMonth() === monthDate.getMonth()
+    });
+    cursor.setDate(cursor.getDate() + 1);
+  }
+
+  return days;
+};
+
+const getDepartment = (appointment) => {
+  if (appointment.department) {
+    return appointment.department;
+  }
+
+  return DEPARTMENT_BY_DOCTOR[appointment.doctorName] || 'General';
+};
+
+const parseAppointmentDate = (value) => {
+  if (!value) {
+    return null;
+  }
+
+  const isoCandidate = /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value;
+  const parsed = new Date(isoCandidate);
+
+  if (Number.isNaN(parsed.getTime())) {
+    return null;
+  }
+
+  return parsed;
+};
 
 export default function Appointments() {
+  const { currentUser, apiFetch } = useAuth();
   const [appointments, setAppointments] = useState([]);
-  const [formData, setFormData] = useState({
-    patientName: '',
-    doctorName: 'Dr. House',
-    date: '',
-    time: '10:00 AM',
-    reason: '',
-    status: 'Pending'
-  });
+  const [formData, setFormData] = useState(DEFAULT_FORM_DATA);
+  const [selectedMonth, setSelectedMonth] = useState(new Date());
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
+  const [scheduleView, setScheduleView] = useState('upcoming');
+  const [departmentFilter, setDepartmentFilter] = useState('all');
+  const [doctorFilter, setDoctorFilter] = useState('all');
+  const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
-    fetchAppointments();
-  }, []);
+    if (currentUser?.id) {
+      fetchAppointments();
+    }
+  }, [currentUser?.id]);
+
+  const calendarDays = useMemo(() => buildCalendarDays(selectedMonth), [selectedMonth]);
+  const availableDepartments = useMemo(() => {
+    return Array.from(new Set(appointments.map((appointment) => getDepartment(appointment)))).sort();
+  }, [appointments]);
+  const availableDoctors = useMemo(() => {
+    return Array.from(new Set(appointments.map((appointment) => appointment.doctorName).filter(Boolean))).sort();
+  }, [appointments]);
+  const filteredAppointments = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const searchText = searchTerm.trim().toLowerCase();
+
+    return appointments.filter((appointment) => {
+      const appointmentDate = parseAppointmentDate(appointment.date);
+      const isPast = appointmentDate ? appointmentDate < today : false;
+      const matchesView = scheduleView === 'past' ? isPast : !isPast;
+      const matchesDepartment = departmentFilter === 'all' || getDepartment(appointment) === departmentFilter;
+      const matchesDoctor = doctorFilter === 'all' || appointment.doctorName === doctorFilter;
+      const matchesSearch =
+        searchText.length === 0 ||
+        [
+          appointment.patientName,
+          appointment.reason,
+          appointment.doctorName,
+          getDepartment(appointment),
+          appointment.status
+        ]
+          .filter(Boolean)
+          .some((value) => value.toLowerCase().includes(searchText));
+
+      return matchesView && matchesDepartment && matchesDoctor && matchesSearch;
+    });
+  }, [appointments, scheduleView, departmentFilter, doctorFilter, searchTerm]);
 
   const fetchAppointments = async () => {
+    if (!currentUser?.id) {
+      return;
+    }
+
+    setIsLoading(true);
+
     try {
-      const resp = await fetch(`http://${window.location.hostname}:3001/api/appointments`);
+      const resp = await apiFetch('/api/appointments');
       const data = await resp.json();
+
+      if (!resp.ok) {
+        throw new Error(data.error || 'Unable to load appointments.');
+      }
+
+      if (!Array.isArray(data)) {
+        throw new Error('Unexpected appointments response.');
+      }
+
       setAppointments(data);
+      setErrorMessage('');
     } catch (err) {
       console.error(err);
+      setAppointments([]);
+      setErrorMessage(err.message || 'Unable to load appointments right now.');
+    } finally {
+      setIsLoading(false);
     }
+  };
+
+  const handleFieldChange = (field, value) => {
+    setFormData((current) => ({
+      ...current,
+      [field]: value
+    }));
+  };
+
+  const handleDateSelect = (isoDate) => {
+    handleFieldChange('date', isoDate);
+    setSuccessMessage('');
+    setErrorMessage('');
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!formData.date) {
+      setErrorMessage('Select an appointment date from the calendar before submitting.');
+      return;
+    }
+
+    if (!currentUser?.id) {
+      setErrorMessage('Please log in again.');
+      return;
+    }
+
+    setIsSubmitting(true);
+
     try {
-      await fetch(`http://${window.location.hostname}:3001/api/appointments`, {
+      const response = await apiFetch('/api/appointments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData)
       });
-      setFormData({ ...formData, patientName: '', date: '', reason: '' });
-      fetchAppointments();
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Unable to save appointment.');
+      }
+
+      setFormData((current) => ({
+        ...current,
+        patientName: '',
+        date: '',
+        reason: ''
+      }));
+      setSuccessMessage('Appointment booked successfully.');
+      setErrorMessage('');
+      await fetchAppointments();
     } catch (err) {
       console.error(err);
+      setSuccessMessage('');
+      setErrorMessage(err.message || 'Unable to save appointment.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -46,28 +231,66 @@ export default function Appointments() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           <div className="bg-white dark:bg-slate-800 border border-primary/10 rounded-lg flex p-1">
-            <button className="px-4 py-1.5 rounded-md text-sm font-bold bg-primary text-white">Upcoming</button>
-            <button className="px-4 py-1.5 rounded-md text-sm font-medium text-slate-500 hover:text-primary transition-colors">Past</button>
-          </div>
-          <div className="relative group">
-            <button className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 border border-primary/10 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300">
-              <span className="material-symbols-outlined text-lg">filter_alt</span>
-              All Departments
-              <span className="material-symbols-outlined text-lg">expand_more</span>
+            <button
+              type="button"
+              onClick={() => setScheduleView('upcoming')}
+              className={`px-4 py-1.5 rounded-md text-sm transition-colors ${
+                scheduleView === 'upcoming'
+                  ? 'font-bold bg-primary text-white'
+                  : 'font-medium text-slate-500 hover:text-primary'
+              }`}
+            >
+              Upcoming
+            </button>
+            <button
+              type="button"
+              onClick={() => setScheduleView('past')}
+              className={`px-4 py-1.5 rounded-md text-sm transition-colors ${
+                scheduleView === 'past'
+                  ? 'font-bold bg-primary text-white'
+                  : 'font-medium text-slate-500 hover:text-primary'
+              }`}
+            >
+              Past
             </button>
           </div>
-          <div className="relative group">
-            <button className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 border border-primary/10 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300">
-              <span className="material-symbols-outlined text-lg">star</span>
-              All Doctors
-              <span className="material-symbols-outlined text-lg">expand_more</span>
-            </button>
+          <div className="flex items-center gap-2 px-3 py-2 bg-white dark:bg-slate-800 border border-primary/10 rounded-lg text-sm text-slate-700 dark:text-slate-300">
+            <span className="material-symbols-outlined text-lg">filter_alt</span>
+            <select
+              value={departmentFilter}
+              onChange={(event) => setDepartmentFilter(event.target.value)}
+              className="bg-transparent outline-none"
+            >
+              <option value="all">All Departments</option>
+              {availableDepartments.map((department) => (
+                <option key={department} value={department}>{department}</option>
+              ))}
+            </select>
+          </div>
+          <div className="flex items-center gap-2 px-3 py-2 bg-white dark:bg-slate-800 border border-primary/10 rounded-lg text-sm text-slate-700 dark:text-slate-300">
+            <span className="material-symbols-outlined text-lg">star</span>
+            <select
+              value={doctorFilter}
+              onChange={(event) => setDoctorFilter(event.target.value)}
+              className="bg-transparent outline-none"
+            >
+              <option value="all">All Doctors</option>
+              {availableDoctors.map((doctor) => (
+                <option key={doctor} value={doctor}>{doctor}</option>
+              ))}
+            </select>
           </div>
         </div>
         <div className="flex items-center gap-3">
           <div className="relative">
             <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
-            <input className="pl-10 pr-4 py-2 border-primary/10 bg-white dark:bg-slate-800 rounded-lg text-sm focus:ring-primary focus:border-primary w-64 outline-none" placeholder="Search appointments..." type="text"/>
+            <input
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              className="pl-10 pr-4 py-2 border-primary/10 bg-white dark:bg-slate-800 rounded-lg text-sm focus:ring-primary focus:border-primary w-64 outline-none"
+              placeholder="Search appointments..."
+              type="text"
+            />
           </div>
         </div>
       </div>
@@ -76,74 +299,65 @@ export default function Appointments() {
         <div className="xl:col-span-1 space-y-6">
           <div className="bg-white dark:bg-slate-800 rounded-xl border border-primary/10 p-6 shadow-sm">
             <div className="flex items-center justify-between mb-6">
-              <button className="p-1 hover:bg-primary/5 rounded-full transition-colors">
+              <button
+                type="button"
+                className="p-1 hover:bg-primary/5 rounded-full transition-colors"
+                onClick={() => setSelectedMonth((current) => new Date(current.getFullYear(), current.getMonth() - 1, 1))}
+              >
                 <span className="material-symbols-outlined">chevron_left</span>
               </button>
-              <h3 className="font-bold text-lg text-primary dark:text-slate-100">October 2023</h3>
-              <button className="p-1 hover:bg-primary/5 rounded-full transition-colors">
+              <h3 className="font-bold text-lg text-primary dark:text-slate-100">
+                {selectedMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+              </h3>
+              <button
+                type="button"
+                className="p-1 hover:bg-primary/5 rounded-full transition-colors"
+                onClick={() => setSelectedMonth((current) => new Date(current.getFullYear(), current.getMonth() + 1, 1))}
+              >
                 <span className="material-symbols-outlined">chevron_right</span>
               </button>
             </div>
             <div className="grid grid-cols-7 gap-y-2 text-center mb-2">
-              <span className="text-xs font-bold text-slate-400">S</span>
-              <span className="text-xs font-bold text-slate-400">M</span>
-              <span className="text-xs font-bold text-slate-400">T</span>
-              <span className="text-xs font-bold text-slate-400">W</span>
-              <span className="text-xs font-bold text-slate-400">T</span>
-              <span className="text-xs font-bold text-slate-400">F</span>
-              <span className="text-xs font-bold text-slate-400">S</span>
+              {WEEKDAY_LABELS.map((label) => (
+                <span key={label} className="text-xs font-bold text-slate-400">{label}</span>
+              ))}
             </div>
             <div className="grid grid-cols-7 gap-y-1">
-              {/* Calendar Days */}
-              <button className="h-10 w-full text-sm text-slate-300">24</button>
-              <button className="h-10 w-full text-sm text-slate-300">25</button>
-              <button className="h-10 w-full text-sm text-slate-300">26</button>
-              <button className="h-10 w-full text-sm text-slate-300">27</button>
-              <button className="h-10 w-full text-sm text-slate-300">28</button>
-              <button className="h-10 w-full text-sm text-slate-300">29</button>
-              <button className="h-10 w-full text-sm text-slate-300">30</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">1</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">2</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">3</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">4</button>
-              <button className="h-10 w-full text-sm font-bold bg-primary text-white rounded-lg shadow-md shadow-primary/20">5</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors relative">
-                6
-                <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-primary rounded-full"></span>
-              </button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">7</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors relative">
-                8
-                <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-primary rounded-full"></span>
-              </button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">9</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">10</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors relative">
-                11
-                <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-primary rounded-full"></span>
-              </button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">12</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">13</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">14</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">15</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">16</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">17</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">18</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">19</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">20</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">21</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">22</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">23</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">24</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">25</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">26</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">27</button>
-              <button className="h-10 w-full text-sm font-medium hover:bg-primary/5 rounded-lg transition-colors">28</button>
+              {calendarDays.map((day) => {
+                const isSelected = day.iso === formData.date;
+
+                return (
+                  <button
+                    key={day.iso}
+                    type="button"
+                    className={`h-10 w-full text-sm rounded-lg transition-colors ${
+                      isSelected
+                        ? 'font-bold bg-primary text-white shadow-md shadow-primary/20'
+                        : day.inCurrentMonth
+                          ? 'font-medium hover:bg-primary/5'
+                          : 'text-slate-300'
+                    }`}
+                    onClick={() => handleDateSelect(day.iso)}
+                  >
+                    {day.dayOfMonth}
+                  </button>
+                );
+              })}
             </div>
           </div>
           {/* New Appointment Form */}
           <div className="bg-primary/5 dark:bg-primary/20 rounded-xl p-6 border border-primary/10">
             <h4 className="font-bold text-primary dark:text-slate-100 mb-4">Book Appointment</h4>
+            {errorMessage ? (
+              <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                {errorMessage}
+              </div>
+            ) : null}
+            {successMessage ? (
+              <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+                {successMessage}
+              </div>
+            ) : null}
             <form onSubmit={handleSubmit} className="space-y-4">
               <input 
                 type="text" 
@@ -151,14 +365,14 @@ export default function Appointments() {
                 required
                 className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-primary"
                 value={formData.patientName}
-                onChange={e => setFormData({...formData, patientName: e.target.value})}
+                onChange={e => handleFieldChange('patientName', e.target.value)}
               />
               <input 
-                type="date" 
-                required
+                type="text"
+                readOnly
+                placeholder="Select a date from the calendar"
                 className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-primary"
-                value={formData.date}
-                onChange={e => setFormData({...formData, date: e.target.value})}
+                value={formatDateLabel(formData.date)}
               />
               <input 
                 type="text" 
@@ -166,23 +380,27 @@ export default function Appointments() {
                 required
                 className="w-full px-3 py-2 rounded-lg text-sm border border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-primary"
                 value={formData.reason}
-                onChange={e => setFormData({...formData, reason: e.target.value})}
+                onChange={e => handleFieldChange('reason', e.target.value)}
               />
-              <button type="submit" className="w-full py-2 bg-primary text-white rounded-lg text-sm font-bold shadow-md hover:bg-primary/90 transition-all">Submit</button>
+              <button disabled={isSubmitting} type="submit" className="w-full py-2 bg-primary text-white rounded-lg text-sm font-bold shadow-md hover:bg-primary/90 transition-all disabled:cursor-not-allowed disabled:opacity-60">
+                {isSubmitting ? 'Submitting...' : 'Submit'}
+              </button>
             </form>
           </div>
         </div>
         {/* Appointment List Section */}
         <div className="xl:col-span-2 space-y-6">
           <div className="flex items-center justify-between">
-            <h3 className="font-bold text-lg text-slate-900 dark:text-slate-100">Schedule for Today</h3>
-            <span className="text-sm font-medium text-primary bg-primary/10 px-3 py-1 rounded-full">4 Appointments</span>
+            <h3 className="font-bold text-lg text-slate-900 dark:text-slate-100">{scheduleView === 'past' ? 'Past Appointments' : 'Upcoming Appointments'}</h3>
+            <span className="text-sm font-medium text-primary bg-primary/10 px-3 py-1 rounded-full">{filteredAppointments.length} Appointments</span>
           </div>
           <div className="space-y-4">
-            { appointments.length === 0 ? (
+            {isLoading ? (
+              <p className="text-slate-500">Loading appointments...</p>
+            ) : filteredAppointments.length === 0 ? (
               <p className="text-slate-500">No appointments scheduled.</p>
             ) : (
-              appointments.map(appt => (
+              filteredAppointments.map(appt => (
                 <div key={appt._id} className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-primary/10 shadow-sm hover:border-primary/30 transition-all group">
                   <div className="flex items-start justify-between">
                     <div className="flex gap-4">

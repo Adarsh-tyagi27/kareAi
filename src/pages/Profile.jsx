@@ -1,59 +1,174 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useAuth } from '../context/AuthContext';
+
+const DEFAULT_MEDICAL_PROFILE = {
+  bloodType: 'Not set',
+  allergies: 'Not set',
+  chronic: 'Not set',
+  emergencyContact: 'Not set'
+};
 
 export default function Profile() {
-  const [profile, setProfile] = useState({
-    bloodType: 'Loading...',
-    allergies: 'Loading...',
-    chronic: 'Loading...'
+  const { currentUser, updateCurrentUser, logout, apiFetch } = useAuth();
+  const [profile, setProfile] = useState(DEFAULT_MEDICAL_PROFILE);
+  const [medicalForm, setMedicalForm] = useState(DEFAULT_MEDICAL_PROFILE);
+  const [accountForm, setAccountForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    emergencyContact: '',
+    address: ''
   });
   const [isEditing, setIsEditing] = useState(false);
-  const [editForm, setEditForm] = useState(profile);
+  const [isSaving, setIsSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [statusMessage, setStatusMessage] = useState('');
 
   useEffect(() => {
-    fetch(`http://${window.location.hostname}:3001/api/profile`)
-      .then(res => res.json())
-      .then(data => {
-        setProfile(data);
-        setEditForm(data);
-      })
-      .catch(err => console.error("Error fetching profile", err));
-  }, []);
+    setAccountForm({
+      name: currentUser?.name || '',
+      email: currentUser?.email || '',
+      phone: currentUser?.phone || '',
+      emergencyContact: currentUser?.emergencyContact || '',
+      address: currentUser?.address || ''
+    });
+  }, [currentUser]);
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      if (!currentUser?.id) {
+        return;
+      }
+
+      try {
+        const response = await apiFetch('/api/profile');
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Unable to load profile details.');
+        }
+
+        const nextMedicalProfile = {
+          ...DEFAULT_MEDICAL_PROFILE,
+          ...data
+        };
+
+        setProfile(nextMedicalProfile);
+        setMedicalForm(nextMedicalProfile);
+      } catch (error) {
+        console.error('Error fetching profile', error);
+        setProfile(DEFAULT_MEDICAL_PROFILE);
+        setMedicalForm(DEFAULT_MEDICAL_PROFILE);
+        setErrorMessage('Medical details are unavailable right now. You can still update your account information.');
+      }
+    };
+
+    fetchProfile();
+  }, [currentUser?.id, apiFetch]);
+
+  const membershipLine = useMemo(() => {
+    return `Patient ID: #${currentUser?.patientId || 'CA-00000'} • Member since ${currentUser?.memberSince || 'Unknown'}`;
+  }, [currentUser]);
 
   const handleSave = async () => {
+    setIsSaving(true);
+    setErrorMessage('');
+    setStatusMessage('');
+
     try {
-      const response = await fetch(`http://${window.location.hostname}:3001/api/profile`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(editForm)
-      });
-      if (response.ok) {
-        setProfile(editForm);
-        setIsEditing(false);
-      } else {
-        alert("Failed to save profile");
+      const accountResult = await updateCurrentUser(accountForm);
+
+      if (!accountResult.ok) {
+        throw new Error(accountResult.error || 'Unable to save account details.');
       }
-    } catch (err) {
-      console.error(err);
-      alert("Error saving profile");
+
+      try {
+        const response = await apiFetch('/api/profile', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            ...medicalForm,
+            emergencyContact: accountForm.emergencyContact || 'Not set'
+          })
+        });
+
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.error || 'Failed to save medical details.');
+        }
+
+        setProfile({
+          ...medicalForm,
+          emergencyContact: accountForm.emergencyContact || 'Not set'
+        });
+        setStatusMessage('Profile updated successfully.');
+      } catch (medicalError) {
+        console.error(medicalError);
+        setProfile({
+          ...medicalForm,
+          emergencyContact: accountForm.emergencyContact || 'Not set'
+        });
+        setStatusMessage('Account details were updated. Medical details could not be saved to the server.');
+      }
+
+      setIsEditing(false);
+    } catch (error) {
+      console.error(error);
+      setErrorMessage(error.message || 'Unable to save profile changes.');
+    } finally {
+      setIsSaving(false);
     }
   };
 
   const handleEditToggle = () => {
     if (isEditing) {
-      setEditForm(profile); // Cancel edits
+      setMedicalForm(profile);
+      setAccountForm({
+        name: currentUser?.name || '',
+        email: currentUser?.email || '',
+        phone: currentUser?.phone || '',
+        emergencyContact: currentUser?.emergencyContact || '',
+        address: currentUser?.address || ''
+      });
+      setStatusMessage('');
+      setErrorMessage('');
     }
+
     setIsEditing(!isEditing);
+  };
+
+  const handleDownloadData = () => {
+    const blob = new Blob(
+      [
+        JSON.stringify(
+          {
+            account: currentUser,
+            medical: profile
+          },
+          null,
+          2
+        )
+      ],
+      { type: 'application/json' }
+    );
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'careai-profile.json';
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
     <div className="max-w-5xl mx-auto p-8">
-      {/* Profile Header Section */}
       <section className="mb-10">
         <div className="flex flex-col md:flex-row gap-8 items-start md:items-center">
           <div className="relative">
-            <div className="w-32 h-32 rounded-full border-4 border-white dark:border-slate-800 shadow-xl bg-cover bg-center" title="Alex Johnson profile picture close up" style={{backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuANcazMCCaRi4Tt0gHhFIRGGJHRsLJ9JeHx22-80jvKQ-fqYa4aVLvhyAv3NQ5XyYo9S2tvmjFDNmISnI_rYwTwZScdfLbeNAKzcvL8baXhMOnZSSwGG06jchHN24s7YzowPiUkeKUmcXDZltCMBJ81HX66zSv9Y6xtHGdnrVZ1CrBui2q2WBjZ4b9bckFT984Heip1_YRUF7suHnIXbehnUSRX55q5xjG6VF4c-SoeixE79iuQxPAWMfohk80oIc9gqp6AjkozmYAI')"}}></div>
+            <div className="flex h-32 w-32 items-center justify-center rounded-full border-4 border-white bg-primary text-4xl font-black text-white shadow-xl dark:border-slate-800">
+              {currentUser?.avatarInitials}
+            </div>
             <button className="absolute bottom-0 right-0 p-2 bg-primary text-white rounded-full shadow-lg border-2 border-white dark:border-slate-900">
               <span className="material-symbols-outlined text-sm">photo_camera</span>
             </button>
@@ -61,16 +176,17 @@ export default function Profile() {
           <div className="flex-1">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">Alex Johnson</h1>
-                <p className="text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-2">
-                  Patient ID: <span className="font-mono font-bold text-primary dark:text-primary/80">#CA-99281</span>
-                  <span className="w-1 h-1 bg-slate-300 rounded-full"></span>
-                  Member since Jan 2021
-                </p>
+                <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">{currentUser?.name}</h1>
+                <p className="mt-2 text-slate-500 dark:text-slate-400">{currentUser?.email}</p>
+                <p className="text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-2">{membershipLine}</p>
               </div>
               <div className="flex gap-2">
-                <button className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-sm font-semibold transition-colors">Edit Profile</button>
-                <button className="px-4 py-2 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-sm font-semibold transition-colors">Download Data</button>
+                <button onClick={handleEditToggle} className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-sm font-semibold transition-colors" type="button">
+                  {isEditing ? 'Cancel Edit' : 'Edit Profile'}
+                </button>
+                <button onClick={handleDownloadData} className="px-4 py-2 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-sm font-semibold transition-colors" type="button">
+                  Download Data
+                </button>
               </div>
             </div>
             <div className="flex gap-6 mt-6 overflow-x-auto pb-2">
@@ -82,10 +198,55 @@ export default function Profile() {
           </div>
         </div>
       </section>
+      {errorMessage ? (
+        <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+          {errorMessage}
+        </div>
+      ) : null}
+      {statusMessage ? (
+        <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+          {statusMessage}
+        </div>
+      ) : null}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Left Column: Details */}
         <div className="lg:col-span-2 space-y-8">
-          {/* Medical Highlights */}
+          <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-bold flex items-center gap-2 text-slate-900 dark:text-slate-100">
+                <span className="material-symbols-outlined text-primary">badge</span>
+                Account Overview
+              </h3>
+              {isEditing ? (
+                <button onClick={handleSave} className="px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded-lg text-sm font-semibold transition-colors disabled:opacity-60" disabled={isSaving} type="button">
+                  {isSaving ? 'Saving...' : 'Save Profile'}
+                </button>
+              ) : null}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {[
+                ['Full Name', 'name', 'text'],
+                ['Email', 'email', 'email'],
+                ['Phone', 'phone', 'tel'],
+                ['Emergency Contact', 'emergencyContact', 'text'],
+                ['Address', 'address', 'text']
+              ].map(([label, field, type]) => (
+                <div key={field} className="rounded-xl border border-slate-100 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800">
+                  <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p>
+                  {isEditing ? (
+                    <input
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-primary dark:border-slate-700 dark:bg-slate-900"
+                      type={type}
+                      value={accountForm[field]}
+                      onChange={(event) => setAccountForm((current) => ({ ...current, [field]: event.target.value }))}
+                    />
+                  ) : (
+                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{accountForm[field] || 'Not set'}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-bold flex items-center gap-2">
@@ -93,12 +254,7 @@ export default function Profile() {
                 Medical History Highlights
               </h3>
               <div>
-                {isEditing ? (
-                  <button onClick={handleSave} className="px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded-lg text-sm font-semibold transition-colors mr-2">
-                    Save Details
-                  </button>
-                ) : null}
-                <button onClick={handleEditToggle} className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-sm font-semibold transition-colors">
+                <button onClick={handleEditToggle} className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-sm font-semibold transition-colors" type="button">
                   {isEditing ? "Cancel" : "Edit Details"}
                 </button>
               </div>
@@ -113,8 +269,8 @@ export default function Profile() {
                    <input 
                      type="text" 
                      className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded p-1 text-sm outline-none" 
-                     value={editForm.bloodType || ''}
-                     onChange={(e) => setEditForm({...editForm, bloodType: e.target.value})}
+                     value={medicalForm.bloodType || ''}
+                     onChange={(e) => setMedicalForm({...medicalForm, bloodType: e.target.value})}
                    />
                 ) : (
                   <p className="text-lg font-bold">{profile.bloodType}</p>
@@ -129,8 +285,8 @@ export default function Profile() {
                    <input 
                      type="text" 
                      className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded p-1 text-sm outline-none" 
-                     value={editForm.allergies || ''}
-                     onChange={(e) => setEditForm({...editForm, allergies: e.target.value})}
+                     value={medicalForm.allergies || ''}
+                     onChange={(e) => setMedicalForm({...medicalForm, allergies: e.target.value})}
                    />
                 ) : (
                   <p className="text-lg font-bold">{profile.allergies}</p>
@@ -145,8 +301,8 @@ export default function Profile() {
                    <input 
                      type="text" 
                      className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded p-1 text-sm outline-none" 
-                     value={editForm.chronic || ''}
-                     onChange={(e) => setEditForm({...editForm, chronic: e.target.value})}
+                     value={medicalForm.chronic || ''}
+                     onChange={(e) => setMedicalForm({...medicalForm, chronic: e.target.value})}
                    />
                 ) : (
                   <p className="text-lg font-bold">{profile.chronic}</p>
@@ -236,9 +392,7 @@ export default function Profile() {
             </div>
           </div>
         </div>
-        {/* Right Column: Security & Contacts */}
         <div className="space-y-8">
-          {/* Emergency Contacts */}
           <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Emergency Contacts</h3>
@@ -250,18 +404,18 @@ export default function Profile() {
               <div className="flex items-center gap-3 p-3 rounded-lg border border-slate-100 dark:border-slate-800 hover:border-primary/30 transition-colors">
                 <div className="w-10 h-10 rounded-full bg-slate-200 bg-cover bg-center" title="Portrait of Sarah Johnson emergency contact" style={{backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuB_B7JXjztLbadGbkWJmL4O2u-OjdUukKp9GKi9V6RJhcfb5RPH_5Pb0Y9sAaRiEsYBT-Fh575YCXGt-uWuoRBQAKw30HZSf_Iy1gJPrgrwrrbflrVHRfbd-NMkbPRocdc5QMKKeYWmtDDjLPW2XZqW5FsBSV4pdnzLAIBnDYKKuMOZ3QWfYVWHW2zu8Q9N21no1qZvMfMmsq9rWkuz2jqUA6vB9gTAu6-BF926wxj6qzkxTuHClhYt-VzS8Mv8WUGbAJBjJY5_-Ot7')"}}></div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold truncate text-slate-900 dark:text-slate-100">Sarah Johnson</p>
-                  <p className="text-xs text-slate-500 font-medium">Spouse • (555) 123-4567</p>
-                </div>
-                <button className="p-2 text-primary hover:bg-primary/10 rounded-full">
-                  <span className="material-symbols-outlined text-lg">call</span>
-                </button>
-              </div>
-              <div className="flex items-center gap-3 p-3 rounded-lg border border-slate-100 dark:border-slate-800 hover:border-primary/30 transition-colors">
-                <div className="w-10 h-10 rounded-full bg-slate-200 bg-cover bg-center" title="Portrait of Michael Chen emergency contact" style={{backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuBXWCZWC4n4r9PZTUnKz598QhouLQUe6tR6e0geibkI0yyCDTUJJGKJYsgXUPKe8Ekpuh-qqJoDfFN8egu142zSjq0f9p_lM3dcEllOopYGyf7dntYfx278Z83ar-aqRDWthBNoUI8hU52RV2HcnHS7rW-JvaaTyGXWFXKcfFULVlGSpB0f2SPUeDvWyP9T_fKKEq03RW5-7afunrKCDZZdSIUXddD0lHb2jFfqobeyCquythJAFmawQP8TeOA5kCpkowTkIlCI8kUg')"}}></div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold truncate text-slate-900 dark:text-slate-100">Michael Chen</p>
-                  <p className="text-xs text-slate-500 font-medium">Brother • (555) 987-6543</p>
+                  <p className="text-sm font-bold truncate text-slate-900 dark:text-slate-100">Primary Contact</p>
+                  {isEditing ? (
+                    <input
+                      className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-primary dark:border-slate-700 dark:bg-slate-900"
+                      type="text"
+                      value={accountForm.emergencyContact || ''}
+                      onChange={(event) => setAccountForm((current) => ({ ...current, emergencyContact: event.target.value }))}
+                      placeholder="Name • Relationship • Phone"
+                    />
+                  ) : (
+                    <p className="text-xs text-slate-500 font-medium">{accountForm.emergencyContact || currentUser?.emergencyContact || profile.emergencyContact || 'Not set'}</p>
+                  )}
                 </div>
                 <button className="p-2 text-primary hover:bg-primary/10 rounded-full">
                   <span className="material-symbols-outlined text-lg">call</span>
@@ -269,7 +423,6 @@ export default function Profile() {
               </div>
             </div>
           </div>
-          {/* Security Section */}
           <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
             <h3 className="text-lg font-bold mb-4 text-slate-900 dark:text-slate-100">Account Security</h3>
             <div className="space-y-4">
@@ -290,9 +443,11 @@ export default function Profile() {
               <button className="w-full py-3 text-sm font-bold border-2 border-slate-100 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors mt-2 text-slate-900 dark:text-slate-100">
                 Change Password
               </button>
+              <button className="w-full py-3 text-sm font-bold border-2 border-primary/20 text-primary hover:bg-primary/5 rounded-lg transition-colors" onClick={logout} type="button">
+                Log Out
+              </button>
             </div>
           </div>
-          {/* AI Assistant Tips */}
           <div className="bg-primary/5 dark:bg-primary/10 p-6 rounded-xl border border-primary/10">
             <div className="flex gap-3 items-start">
               <div className="p-2 bg-primary rounded-lg text-white">
@@ -309,7 +464,6 @@ export default function Profile() {
           </div>
         </div>
       </div>
-      {/* Danger Zone */}
       <div className="mt-12 p-8 border-t border-slate-200 dark:border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6">
         <div>
           <h4 className="text-lg font-bold text-rose-600">Danger Zone</h4>

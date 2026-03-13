@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 export default function Intake() {
   const [symptoms, setSymptoms] = useState("");
   const [selectedTags, setSelectedTags] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
+  const { currentUser, apiFetch } = useAuth();
 
   const handleTagToggle = (tag) => {
     if (selectedTags.includes(tag)) {
@@ -17,10 +19,11 @@ export default function Intake() {
 
   const handleSubmit = async () => {
     if (!symptoms) return alert("Please enter your symptoms.");
+    if (!currentUser?.id) return alert('Please log in again.');
     
     setIsSubmitting(true);
     try {
-      const resp = await fetch(`http://${window.location.hostname}:3001/api/intake`, {
+      const resp = await apiFetch('/api/intake', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

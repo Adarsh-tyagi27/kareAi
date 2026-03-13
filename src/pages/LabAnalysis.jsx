@@ -1,11 +1,30 @@
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+
+const readFileAsBase64 = (file) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      const content = typeof reader.result === 'string' ? reader.result : '';
+      const commaIndex = content.indexOf(',');
+      resolve(commaIndex >= 0 ? content.slice(commaIndex + 1) : content);
+    };
+
+    reader.onerror = () => {
+      reject(new Error('Failed to read uploaded file.'));
+    };
+
+    reader.readAsDataURL(file);
+  });
 
 export default function LabAnalysis() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const fileInputRef = useRef(null);
   const navigate = useNavigate();
+  const { currentUser, apiFetch } = useAuth();
 
   const labResults = [
     { name: "Hemoglobin A1c", result: "5.4%", range: "4.0 - 5.6%", status: "Normal", statusColor: "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800" },
@@ -16,20 +35,32 @@ export default function LabAnalysis() {
   ];
 
   const handleSave = async () => {
+    if (!currentUser?.id) {
+      alert('Please log in again.');
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      const resp = await fetch(`http://${window.location.hostname}:3001/api/labs`, {
+      const fileData = selectedFile ? await readFileAsBase64(selectedFile) : '';
+
+      const resp = await apiFetch('/api/labs', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ fileName: selectedFile ? selectedFile.name : "LabReport_Oct2023.pdf", extractedData: labResults })
+        body: JSON.stringify({
+          fileName: selectedFile ? selectedFile.name : 'LabReport_Oct2023.pdf',
+          fileMime: selectedFile?.type || 'application/pdf',
+          fileData,
+          extractedData: labResults
+        })
       });
-      if (!resp.ok) throw new Error("Failed to save lab results");
+      if (!resp.ok) throw new Error('Failed to save lab results');
       navigate('/');
     } catch (err) {
       console.error(err);
-      alert("An error occurred");
+      alert('An error occurred');
     } finally {
       setIsSubmitting(false);
     }
