@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import Hero from '../components/Hero';
 import Vitals from '../components/Vitals';
 import Consultations from '../components/Consultations';
+import RecentLabs from '../components/RecentLabs';
 import HealthScore from '../components/HealthScore';
 import Widgets from '../components/Widgets';
 import { useAuth } from '../context/AuthContext';
@@ -79,6 +80,7 @@ export default function Dashboard() {
 
         setData({
           ...dashboardResult,
+          appointments: appointmentsResult || [],
           nextAppointment
         });
       } catch (err) {
@@ -92,12 +94,13 @@ export default function Dashboard() {
       <Hero nextAppointment={data?.nextAppointment || null} />
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
-          <Vitals intakes={data?.recentIntakes || []} />
-          <Consultations />
+          <Vitals intakes={data?.recentIntakes || []} profile={data?.profile} />
+          <Consultations appointments={data?.appointments || []} />
+          <RecentLabs labs={data?.recentLabs || []} />
         </div>
         <div className="space-y-8">
-          <HealthScore score={data?.healthScore || 85} />
-          <Widgets />
+          <HealthScore profile={data?.profile} appointments={data?.appointments || []} />
+          <Widgets profile={data?.profile} />
         </div>
       </div>
     </>

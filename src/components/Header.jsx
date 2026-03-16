@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import SOSButton from './SOSButton';
 
 const PAGE_COPY = {
   '/': {
-    title: 'Health Overview',
+    title: 'CareAI',
     subtitle: 'Track appointments, records, and AI-assisted updates in one place.'
   },
   '/diagnosis': {
@@ -229,70 +230,81 @@ export default function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-10 px-8 py-6 flex items-center justify-between bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl border-b border-slate-200/50 dark:border-slate-800/50">
-      <div className="flex items-center gap-4">
-        <button className="lg:hidden p-2 rounded-lg bg-slate-100 dark:bg-slate-800">
+    <header className="sticky top-0 z-50 px-8 py-5 flex items-center justify-between bg-[#1e293b] border-b border-white/5 shadow-2xl overflow-hidden">
+      {/* Decorative background element to match Hero */}
+      <div className="absolute right-[-10%] top-[-50%] w-[400px] h-[400px] bg-white/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute left-[-5%] bottom-[-20%] w-[200px] h-[200px] bg-primary/10 rounded-full blur-2xl pointer-events-none" />
+
+      <div className="flex items-center gap-4 relative z-10">
+        <button className="lg:hidden p-2 rounded-xl bg-white/5 text-slate-400 hover:bg-white/10 transition-colors">
           <span className="material-symbols-outlined">menu</span>
         </button>
         <div>
-          <h2 className="text-xl font-bold tracking-tight">{pageCopy.title}</h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">{pageCopy.subtitle}</p>
+          <h2 className="text-2xl font-black text-white tracking-tight leading-none mb-1">
+            {pageCopy.title}
+          </h2>
+          <p className="text-xs font-bold text-slate-400/80 uppercase tracking-widest">
+            {pageCopy.subtitle}
+          </p>
         </div>
       </div>
       <div className="flex items-center gap-4">
         <div className="relative hidden md:block">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
-          <input className="bg-slate-100 dark:bg-slate-800 border-none rounded-xl pl-10 pr-4 py-2 text-sm w-64 focus:ring-2 focus:ring-primary/20" placeholder="Search records..." type="text"/>
+          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">search</span>
+          <input 
+            className="bg-slate-800 border-slate-700 text-white placeholder-slate-500 rounded-xl pl-10 pr-4 py-2 text-sm w-64 focus:ring-2 focus:ring-primary/20 focus:bg-slate-700 transition-all" 
+            placeholder="Search records..." 
+            type="text" 
+          />
         </div>
         <div className="relative" ref={notificationsRef}>
           <button
             type="button"
             aria-label="Open notifications"
             onClick={handleNotificationClick}
-            className={`p-2 rounded-xl relative transition-colors ${
-              isNotificationsOpen ? 'bg-primary/15 text-primary' : 'bg-slate-100 dark:bg-slate-800'
-            }`}
+            className={`p-2 rounded-xl relative transition-colors ${isNotificationsOpen ? 'bg-primary text-white' : 'bg-slate-800 text-slate-400 hover:text-white'
+              }`}
           >
             <span className="material-symbols-outlined">notifications</span>
             {unreadCount > 0 ? (
-              <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 bg-red-500 text-white rounded-full border-2 border-white text-[10px] font-bold flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 bg-red-500 text-white rounded-full border-2 border-slate-900 text-[10px] font-bold flex items-center justify-center">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             ) : null}
           </button>
 
           {isNotificationsOpen ? (
-            <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xl dark:border-slate-700 dark:bg-slate-900 z-20">
-              <div className="flex items-center justify-between px-2 pb-2 border-b border-slate-200 dark:border-slate-700">
-                <h4 className="text-sm font-bold">Notifications</h4>
+            <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-slate-700 bg-slate-800 p-3 shadow-2xl z-20">
+              <div className="flex items-center justify-between px-2 pb-2 border-b border-slate-700">
+                <h4 className="text-sm font-bold text-white">Notifications</h4>
                 <button
                   type="button"
                   onClick={loadNotifications}
-                  className="text-xs font-semibold text-primary hover:underline"
+                  className="text-xs font-semibold text-primary hover:text-blue-400 transition-colors"
                 >
                   Refresh
                 </button>
               </div>
               <div className="max-h-80 overflow-auto py-2 space-y-2">
                 {isNotificationsLoading ? (
-                  <p className="text-sm text-slate-500 px-2 py-3">Loading notifications...</p>
+                  <p className="text-sm text-slate-400 px-2 py-3">Loading notifications...</p>
                 ) : notificationsError ? (
-                  <p className="text-sm text-red-600 px-2 py-3">{notificationsError}</p>
+                  <p className="text-sm text-red-400 px-2 py-3">{notificationsError}</p>
                 ) : sortedNotifications.length === 0 ? (
-                  <p className="text-sm text-slate-500 px-2 py-3">No notifications yet.</p>
+                  <p className="text-sm text-slate-400 px-2 py-3">No notifications yet.</p>
                 ) : (
                   sortedNotifications.map((item) => (
                     <button
                       key={item.id}
                       type="button"
                       onClick={() => handleNotificationAction(item)}
-                      className="w-full text-left flex items-start gap-3 rounded-xl px-2 py-2 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors"
+                      className="w-full text-left flex items-start gap-3 rounded-xl px-2 py-2 hover:bg-slate-700 transition-colors"
                     >
                       <span className="material-symbols-outlined text-primary text-lg mt-0.5">{item.icon}</span>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{item.title}</p>
-                        <p className="text-xs text-slate-600 dark:text-slate-400">{item.description}</p>
-                        <p className="text-[11px] text-slate-400 mt-1">{formatRelativeTime(item.createdAt)}</p>
+                        <p className="text-sm font-semibold text-slate-100">{item.title}</p>
+                        <p className="text-xs text-slate-400">{item.description}</p>
+                        <p className="text-[11px] text-slate-500 mt-1">{formatRelativeTime(item.createdAt)}</p>
                       </div>
                     </button>
                   ))
@@ -301,15 +313,18 @@ export default function Header() {
             </div>
           ) : null}
         </div>
-        <div className="hidden sm:flex items-center gap-3 rounded-2xl border border-slate-200/70 bg-white/70 px-3 py-2 dark:border-slate-700 dark:bg-slate-800/70">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
+        <SOSButton />
+        <button
+          onClick={() => navigate('/profile')}
+          className="hidden sm:flex items-center gap-3 rounded-2xl border border-slate-700 bg-slate-800/50 px-3 py-2 hover:bg-slate-800 transition-all border-dashed"
+        >
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-white shadow-lg shadow-primary/20">
             {currentUser?.avatarInitials}
           </div>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-slate-900 dark:text-slate-100">{currentUser?.name}</p>
-            <p className="truncate text-xs text-slate-500 dark:text-slate-400">{currentUser?.plan}</p>
+          <div className="min-w-0 text-left">
+            <p className="truncate text-sm font-bold text-white">{currentUser?.name}</p>
           </div>
-        </div>
+        </button>
       </div>
     </header>
   );

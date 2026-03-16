@@ -4,59 +4,78 @@ import { useAuth } from '../context/AuthContext';
 export default function Sidebar() {
   const { currentUser, logout } = useAuth();
 
+  const navItems = [
+    { to: '/', icon: 'dashboard', label: 'Dashboard' },
+    { to: '/diagnosis', icon: 'stethoscope', label: 'Diagnosis' },
+    { to: '/labs', icon: 'science', label: 'Labs' },
+    { to: '/appointments', icon: 'calendar_today', label: 'Appointments' },
+    { to: '/nearby', icon: 'location_on', label: 'Nearby' },
+    { to: '/profile', icon: 'person', label: 'Profile' },
+  ];
+
+  if (currentUser?.role === 'admin') {
+    navItems.push({ to: '/admin', icon: 'admin_panel_settings', label: 'Admin' });
+  }
+
   return (
-    <aside className="w-72 hidden lg:flex flex-col border-r border-slate-200 dark:border-slate-800 h-screen sticky top-0 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md">
-      <div className="p-8 flex items-center gap-3">
-        <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-white">
-          <span className="material-symbols-outlined">health_and_safety</span>
-        </div>
-        <div>
-          <h1 className="font-bold text-lg leading-none">CareAI</h1>
-          <p className="text-xs text-slate-500 font-medium">Premium Care</p>
-        </div>
-      </div>
-      <nav className="flex-1 px-4 space-y-2">
-        <NavLink to="/" className={({isActive}) => `flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${isActive ? 'bg-primary text-white font-medium' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`}>
-          <span className="material-symbols-outlined">dashboard</span>
-          <span>Dashboard</span>
-        </NavLink>
-        <NavLink to="/diagnosis" className={({isActive}) => `flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${isActive ? 'bg-primary text-white font-medium' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`}>
-          <span className="material-symbols-outlined">stethoscope</span>
-          <span>Diagnosis</span>
-        </NavLink>
-        <NavLink to="/labs" className={({isActive}) => `flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${isActive ? 'bg-primary text-white font-medium' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`}>
-          <span className="material-symbols-outlined">science</span>
-          <span>Labs</span>
-        </NavLink>
-        <NavLink to="/appointments" className={({isActive}) => `flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${isActive ? 'bg-primary text-white font-medium' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`}>
-          <span className="material-symbols-outlined">calendar_today</span>
-          <span>Appointments</span>
-        </NavLink>
-        <NavLink to="/profile" className={({isActive}) => `flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${isActive ? 'bg-primary text-white font-medium' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`}>
-          <span className="material-symbols-outlined">person</span>
-          <span>Profile</span>
-        </NavLink>
-        {currentUser?.role === 'admin' ? (
-          <NavLink to="/admin" className={({isActive}) => `flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${isActive ? 'bg-primary text-white font-medium' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`}>
-            <span className="material-symbols-outlined">admin_panel_settings</span>
-            <span>Admin</span>
-          </NavLink>
-        ) : null}
-      </nav>
-      <div className="p-6">
-        <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-2xl flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center text-sm font-bold overflow-hidden">
-            {currentUser?.avatarInitials}
+    <nav className="fixed top-[130px] left-1/2 -translate-x-1/2 z-[100] group/nav">
+      <div className="flex items-center h-[52px] p-1.5 rounded-full bg-[#1A1A1A] border border-slate-700/80 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.5)] backdrop-blur-3xl transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
+
+        {/* Logo Node */}
+        <div className="flex items-center justify-center px-1 pr-2 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/nav:pr-4">
+          <div className="w-10 h-10 rounded-full bg-primary/20 text-primary flex items-center justify-center transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/nav:bg-primary group-hover/nav:text-white group-hover/nav:shadow-lg group-hover/nav:shadow-primary/40">
+            <span className="material-symbols-outlined text-[18px]">health_and_safety</span>
           </div>
-          <div className="flex-1 overflow-hidden">
-            <p className="text-sm font-bold truncate">{currentUser?.name}</p>
-            <p className="text-xs text-slate-500">{currentUser?.plan}</p>
-          </div>
-          <button className="text-slate-400 hover:text-primary transition-colors" onClick={logout} type="button">
-            <span className="material-symbols-outlined text-sm">logout</span>
-          </button>
         </div>
+
+        {/* Dynamic Island Links */}
+        <div className="flex items-center gap-1 border-l border-white/10 pl-2 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/nav:pl-3 group-hover/nav:gap-2">
+          {navItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) =>
+                `flex items-center justify-center h-10 rounded-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden ${isActive
+                  ? 'bg-white/10 text-white px-3 group-hover/nav:px-4 group-hover/nav:bg-white/20'
+                  : 'text-slate-400 hover:bg-white/10 hover:text-white px-3 group-hover/nav:px-4'
+                }`
+              }
+            >
+              <div className="flex items-center justify-center gap-2">
+                <span className="material-symbols-outlined text-[20px] transition-transform duration-300">
+                  {item.icon}
+                </span>
+                {/* Expandable text */}
+                <div className="max-w-0 opacity-0 group-hover/nav:max-w-[120px] group-hover/nav:opacity-100 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
+                  <span className="whitespace-nowrap text-sm font-semibold tracking-wide pr-1">
+                    {item.label}
+                  </span>
+                </div>
+              </div>
+            </NavLink>
+          ))}
+        </div>
+
+        <div className="w-px h-6 bg-white/10 mx-2 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/nav:mx-3" />
+
+        {/* Expandable Logout */}
+        <button
+          onClick={logout}
+          className="flex items-center justify-center h-10 px-3 group-hover/nav:px-4 rounded-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] text-slate-400 hover:bg-red-500/15 hover:text-red-500 overflow-hidden"
+          type="button"
+        >
+          <div className="flex items-center justify-center gap-2">
+            <span className="material-symbols-outlined text-[20px] transition-transform duration-300">
+              logout
+            </span>
+            <div className="max-w-0 opacity-0 group-hover/nav:max-w-[100px] group-hover/nav:opacity-100 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
+              <span className="whitespace-nowrap text-sm font-semibold tracking-wide pr-1">
+                Logout
+              </span>
+            </div>
+          </div>
+        </button>
       </div>
-    </aside>
+    </nav>
   );
 }

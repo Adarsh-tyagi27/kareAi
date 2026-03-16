@@ -148,10 +148,31 @@ const connectDB = async () => {
       allergies TEXT NOT NULL DEFAULT 'Not set',
       chronic TEXT NOT NULL DEFAULT 'Not set',
       emergency_contact TEXT NOT NULL DEFAULT 'Not set',
+      vitals_bp TEXT DEFAULT '120/80',
+      vitals_hr INTEGER DEFAULT 72,
+      vitals_spo2 INTEGER DEFAULT 98,
+      medication_name TEXT DEFAULT '',
+      medication_time TEXT DEFAULT '',
+      medication_taken INTEGER DEFAULT 0,
+      sos_name TEXT DEFAULT '',
+      sos_phone TEXT DEFAULT '',
+      sos_relationship TEXT DEFAULT '',
       updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     )
   `);
+
+  // Add SOS columns if they don't exist yet (for existing databases)
+  const sosColumns = [
+    { col: 'sos_name', def: "TEXT DEFAULT ''" },
+    { col: 'sos_phone', def: "TEXT DEFAULT ''" },
+    { col: 'sos_relationship', def: "TEXT DEFAULT ''" },
+  ];
+  for (const { col, def } of sosColumns) {
+    try {
+      await runSql(`ALTER TABLE user_profiles ADD COLUMN ${col} ${def}`);
+    } catch (_) { /* column already exists */ }
+  }
 
   await runSql(`
     CREATE TABLE IF NOT EXISTS intake_records (
@@ -159,6 +180,7 @@ const connectDB = async () => {
       user_id INTEGER NOT NULL,
       symptoms TEXT NOT NULL,
       tags TEXT,
+      ai_result TEXT,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     )
@@ -174,6 +196,14 @@ const connectDB = async () => {
       extracted_data TEXT,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    )
+  `);
+
+  await runSql(`
+    CREATE TABLE IF NOT EXISTS otp_codes (
+      email TEXT PRIMARY KEY,
+      code TEXT NOT NULL,
+      expires_at INTEGER NOT NULL
     )
   `);
 
@@ -195,6 +225,11 @@ const connectDB = async () => {
   const appointmentsHasUserId = await hasColumn('appointments', 'user_id');
   if (!appointmentsHasUserId) {
     await runSql('ALTER TABLE appointments ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1');
+  }
+
+  const intakeRecordsHasAiResult = await hasColumn('intake_records', 'ai_result');
+  if (!intakeRecordsHasAiResult) {
+    await runSql('ALTER TABLE intake_records ADD COLUMN ai_result TEXT');
   }
 
   const labResultsHasFileMime = await hasColumn('lab_results', 'file_mime');
@@ -222,6 +257,36 @@ const connectDB = async () => {
     await runSql("ALTER TABLE user_profiles ADD COLUMN emergency_contact TEXT NOT NULL DEFAULT 'Not set'");
   }
 
+  const profilesHasVitalsBp = await hasColumn('user_profiles', 'vitals_bp');
+  if (!profilesHasVitalsBp) {
+    await runSql("ALTER TABLE user_profiles ADD COLUMN vitals_bp TEXT DEFAULT '120/80'");
+  }
+
+  const profilesHasVitalsHr = await hasColumn('user_profiles', 'vitals_hr');
+  if (!profilesHasVitalsHr) {
+    await runSql("ALTER TABLE user_profiles ADD COLUMN vitals_hr INTEGER DEFAULT 72");
+  }
+
+  const profilesHasVitalsSpo2 = await hasColumn('user_profiles', 'vitals_spo2');
+  if (!profilesHasVitalsSpo2) {
+    await runSql("ALTER TABLE user_profiles ADD COLUMN vitals_spo2 INTEGER DEFAULT 98");
+  }
+
+  const profilesHasMedicationName = await hasColumn('user_profiles', 'medication_name');
+  if (!profilesHasMedicationName) {
+    await runSql("ALTER TABLE user_profiles ADD COLUMN medication_name TEXT DEFAULT ''");
+  }
+
+  const profilesHasMedicationTime = await hasColumn('user_profiles', 'medication_time');
+  if (!profilesHasMedicationTime) {
+    await runSql("ALTER TABLE user_profiles ADD COLUMN medication_time TEXT DEFAULT ''");
+  }
+
+  const profilesHasMedicationTaken = await hasColumn('user_profiles', 'medication_taken');
+  if (!profilesHasMedicationTaken) {
+    await runSql("ALTER TABLE user_profiles ADD COLUMN medication_taken INTEGER DEFAULT 0");
+  }
+
   await runSql("UPDATE users SET role = 'user' WHERE role IS NULL OR TRIM(role) = ''");
 
   const adminCountRow = await getSql("SELECT COUNT(*) AS count FROM users WHERE role = 'admin'");
@@ -232,10 +297,10 @@ const connectDB = async () => {
   await runSql('DELETE FROM user_sessions WHERE expires_at <= ?', [Date.now()]);
 };
 
-const createUser = async ({ name, email, password }) => {
+const createUser = async ({ name, email, password = '' }) => {
   const normalizedEmail = email.trim().toLowerCase();
   const normalizedName = name.trim();
-  const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+  const passwordHash = password ? await bcrypt.hash(password, SALT_ROUNDS) : '';
   const adminEmail = (process.env.CAREAI_ADMIN_EMAIL || '').trim().toLowerCase();
   const usersCountRow = await getSql('SELECT COUNT(*) AS count FROM users');
   const isFirstUser = (usersCountRow?.count || 0) === 0;
@@ -349,6 +414,48 @@ const createSession = async (userId) => {
   };
 };
 
+const createOtp = async (email) => {
+  const normalizedEmail = email.trim().toLowerCase();
+  // Generate a random 6-digit OTP
+  const code = Math.floor(100000 + Math.random() * 900000).toString();
+  // Valid for 10 minutes
+  const expiresAt = Date.now() + 1000 * 60 * 10;
+
+  await runSql(
+    `INSERT INTO otp_codes (email, code, expires_at)
+     VALUES (?, ?, ?)
+     ON CONFLICT(email) DO UPDATE SET code = excluded.code, expires_at = excluded.expires_at`,
+    [normalizedEmail, code, expiresAt]
+  );
+
+  return code;
+};
+
+const verifyOtpCode = async (email, code) => {
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const record = await getSql(
+    `SELECT code, expires_at FROM otp_codes WHERE email = ?`,
+    [normalizedEmail]
+  );
+
+  if (!record) {
+    return false;
+  }
+
+  if (record.expires_at < Date.now()) {
+    return false; // OTP Expired
+  }
+
+  if (record.code === code.trim()) {
+    // Valid OTP - clean it up
+    await runSql('DELETE FROM otp_codes WHERE email = ?', [normalizedEmail]);
+    return true;
+  }
+
+  return false;
+};
+
 const getUserBySessionToken = async (token) => {
   const session = await getSql(
     `SELECT user_id AS userId
@@ -376,7 +483,10 @@ const getProfile = async (userId) => {
   await ensureUserProfile(userId);
 
   const row = await getSql(
-    `SELECT blood_type AS bloodType, allergies, chronic, emergency_contact AS emergencyContact
+    `SELECT blood_type AS bloodType, allergies, chronic, emergency_contact AS emergencyContact,
+            vitals_bp AS vitalsBp, vitals_hr AS vitalsHr, vitals_spo2 AS vitalsSpo2,
+            medication_name AS medicationName, medication_time AS medicationTime, medication_taken AS medicationTaken,
+            sos_name AS sosName, sos_phone AS sosPhone, sos_relationship AS sosRelationship
      FROM user_profiles
      WHERE user_id = ?`,
     [userId]
@@ -385,31 +495,54 @@ const getProfile = async (userId) => {
   return row || {};
 };
 
-const upsertProfile = async ({ userId, bloodType, allergies, chronic, emergencyContact }) => {
+const upsertProfile = async ({ userId, bloodType, allergies, chronic, emergencyContact, vitalsBp, vitalsHr, vitalsSpo2, medicationName, medicationTime, medicationTaken, sosName, sosPhone, sosRelationship }) => {
   await ensureUserProfile(userId);
+
+  const currentProfile = await getProfile(userId);
 
   await runSql(
     `UPDATE user_profiles
-     SET blood_type = ?, allergies = ?, chronic = ?, emergency_contact = ?, updated_at = CURRENT_TIMESTAMP
+     SET blood_type = ?, allergies = ?, chronic = ?, emergency_contact = ?,
+         vitals_bp = ?, vitals_hr = ?, vitals_spo2 = ?,
+         medication_name = ?, medication_time = ?, medication_taken = ?,
+         sos_name = ?, sos_phone = ?, sos_relationship = ?,
+         updated_at = CURRENT_TIMESTAMP
      WHERE user_id = ?`,
-    [bloodType || 'Not set', allergies || 'Not set', chronic || 'Not set', emergencyContact || 'Not set', userId]
+    [
+      bloodType !== undefined ? bloodType : currentProfile.bloodType || 'Not set',
+      allergies !== undefined ? allergies : currentProfile.allergies || 'Not set',
+      chronic !== undefined ? chronic : currentProfile.chronic || 'Not set',
+      emergencyContact !== undefined ? emergencyContact : currentProfile.emergencyContact || 'Not set',
+      vitalsBp !== undefined ? vitalsBp : currentProfile.vitalsBp || '120/80',
+      vitalsHr !== undefined ? vitalsHr : currentProfile.vitalsHr || 72,
+      vitalsSpo2 !== undefined ? vitalsSpo2 : currentProfile.vitalsSpo2 || 98,
+      medicationName !== undefined ? medicationName : currentProfile.medicationName || '',
+      medicationTime !== undefined ? medicationTime : currentProfile.medicationTime || '',
+      medicationTaken !== undefined ? medicationTaken : currentProfile.medicationTaken || 0,
+      sosName !== undefined ? sosName : currentProfile.sosName || '',
+      sosPhone !== undefined ? sosPhone : currentProfile.sosPhone || '',
+      sosRelationship !== undefined ? sosRelationship : currentProfile.sosRelationship || '',
+      userId
+    ]
   );
 
   return getProfile(userId);
 };
 
-const createIntakeRecord = async ({ userId, symptoms, tags }) => {
+const createIntakeRecord = async ({ userId, symptoms, tags, aiResult }) => {
   const tagsStr = Array.isArray(tags) ? tags.join(',') : tags || '';
+  const aiResultStr = typeof aiResult === 'string' ? aiResult : JSON.stringify(aiResult || null);
   const result = await runSql(
-    `INSERT INTO intake_records (user_id, symptoms, tags)
-     VALUES (?, ?, ?)`,
-    [userId, symptoms, tagsStr]
+    `INSERT INTO intake_records (user_id, symptoms, tags, ai_result)
+     VALUES (?, ?, ?, ?)`,
+    [userId, symptoms, tagsStr, aiResultStr]
   );
 
   return {
     id: result.lastID,
     symptoms,
     tags: tagsStr,
+    aiResult: aiResultStr,
     createdAt: new Date().toISOString()
   };
 };
@@ -419,7 +552,7 @@ const listIntakeRecords = async (userId, limit = 5, offset = 0) => {
   const boundedOffset = normalizeOffset(offset);
 
   return allSql(
-    `SELECT id AS _id, symptoms, tags, created_at AS createdAt
+    `SELECT id AS _id, symptoms, tags, ai_result AS aiResult, created_at AS createdAt
      FROM intake_records
      WHERE user_id = ?
      ORDER BY datetime(created_at) DESC, id DESC
@@ -560,5 +693,7 @@ module.exports = {
   getLabResultById,
   listAppointments,
   createAppointmentRecord,
-  getUserStorageSummary
+  getUserStorageSummary,
+  createOtp,
+  verifyOtpCode
 };
