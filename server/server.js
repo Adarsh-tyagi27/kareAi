@@ -17,10 +17,7 @@ const {
   getLabResultById,
   listAppointments,
   createAppointmentRecord,
-  getUserStorageSummary,
-  createOtp,
-  verifyOtpCode,
-  getUserById
+  getUserStorageSummary
 } = require('./database');
 
 const app = express();
@@ -112,63 +109,22 @@ app.post('/api/auth/signup', async (req, res) => {
   }
 });
 
-app.post('/api/auth/send-otp', async (req, res) => {
-  const { email } = req.body;
+app.post('/api/auth/login', async (req, res) => {
+  const { email, password } = req.body;
 
-  if (!email) {
-    return res.status(400).json({ error: 'Email is required.' });
+  if (!email || !password) {
+    return res.status(400).json({ error: 'Email and password are required.' });
   }
 
   try {
-    const code = await createOtp(email);
-    // In a real app, you would send this via email/SMS.
-    // For now, we print it to the console.
-    console.log(`\n=============================\nOTP for ${email}: ${code}\n=============================\n`);
-    res.json({ message: 'OTP sent successfully.' });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-app.post('/api/auth/verify-otp', async (req, res) => {
-  const { email, code, name } = req.body;
-
-  if (!email || !code) {
-    return res.status(400).json({ error: 'Email and code are required.' });
-  }
-
-  try {
-    const isValid = await verifyOtpCode(email, code);
-
-    if (!isValid) {
-      return res.status(401).json({ error: 'Invalid or expired OTP.' });
-    }
-
-    // Check if user exists
-    let user;
-    try {
-      // Small cheat here to fetch user directly without auth token
-      const db = require('./database');
-      const row = await db.getUserById(email); // Actually we need a function to get user by email, let's use a raw query or add it
-      user = await getSql(`SELECT * FROM users WHERE email = ?`, [email.toLowerCase()]);
-    } catch (e) {
-      user = null;
-    }
+    const user = await verifyUserLogin({ email, password });
 
     if (!user) {
-      if (!name) {
-        return res.status(400).json({ error: 'Account not found. Please provide a name to sign up.' });
-      }
-      user = await createUser({ name, email });
+      return res.status(401).json({ error: 'Invalid email or password.' });
     }
 
     const session = await createSession(user.id);
-    
-    // Convert to safe user format before sending
-    const safeUser = { ...user };
-    delete safeUser.password;
-
-    res.json({ user: safeUser, token: session.token });
+    res.json({ user, token: session.token });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

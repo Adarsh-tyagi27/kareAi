@@ -200,14 +200,6 @@ const connectDB = async () => {
   `);
 
   await runSql(`
-    CREATE TABLE IF NOT EXISTS otp_codes (
-      email TEXT PRIMARY KEY,
-      code TEXT NOT NULL,
-      expires_at INTEGER NOT NULL
-    )
-  `);
-
-  await runSql(`
     CREATE TABLE IF NOT EXISTS appointments (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER NOT NULL,
@@ -412,48 +404,6 @@ const createSession = async (userId) => {
     token,
     expiresAt
   };
-};
-
-const createOtp = async (email) => {
-  const normalizedEmail = email.trim().toLowerCase();
-  // Generate a random 6-digit OTP
-  const code = Math.floor(100000 + Math.random() * 900000).toString();
-  // Valid for 10 minutes
-  const expiresAt = Date.now() + 1000 * 60 * 10;
-
-  await runSql(
-    `INSERT INTO otp_codes (email, code, expires_at)
-     VALUES (?, ?, ?)
-     ON CONFLICT(email) DO UPDATE SET code = excluded.code, expires_at = excluded.expires_at`,
-    [normalizedEmail, code, expiresAt]
-  );
-
-  return code;
-};
-
-const verifyOtpCode = async (email, code) => {
-  const normalizedEmail = email.trim().toLowerCase();
-
-  const record = await getSql(
-    `SELECT code, expires_at FROM otp_codes WHERE email = ?`,
-    [normalizedEmail]
-  );
-
-  if (!record) {
-    return false;
-  }
-
-  if (record.expires_at < Date.now()) {
-    return false; // OTP Expired
-  }
-
-  if (record.code === code.trim()) {
-    // Valid OTP - clean it up
-    await runSql('DELETE FROM otp_codes WHERE email = ?', [normalizedEmail]);
-    return true;
-  }
-
-  return false;
 };
 
 const getUserBySessionToken = async (token) => {
@@ -679,6 +629,7 @@ module.exports = {
   connectDB,
   createUser,
   getUserById,
+  getUserByEmail,
   updateUser,
   verifyUserLogin,
   createSession,
@@ -693,7 +644,5 @@ module.exports = {
   getLabResultById,
   listAppointments,
   createAppointmentRecord,
-  getUserStorageSummary,
-  createOtp,
-  verifyOtpCode
+  getUserStorageSummary
 };
