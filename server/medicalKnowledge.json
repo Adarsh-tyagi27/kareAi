@@ -1,0 +1,212 @@
+[
+  {
+    "condition": "Migraine",
+    "keywords": ["headache", "migraine", "throbbing head", "light sensitivity", "photophobia", "nausea", "aura", "vision blurring"],
+    "guidelines": "WHO guideline: Migraines are managed with triptans (e.g., sumatriptan) as first-line acute treatment. NSAIDs such as ibuprofen are second-line. Prophylactic agents include beta-blockers (propranolol) and topiramate for frequent episodes (>4/month). Patients should maintain a headache diary to identify triggers.",
+    "safetyRules": "Avoid ergotamine in cardiovascular disease. Triptans are contraindicated in basilar or hemiplegic migraine. Overuse of analgesics >10 days/month causes medication overuse headache.",
+    "redFlags": ["sudden worst headache of life", "fever with stiff neck", "headache after head injury", "progressive headache over weeks"]
+  },
+  {
+    "condition": "Hypertension (High Blood Pressure)",
+    "keywords": ["high blood pressure", "hypertension", "bp high", "dizziness", "headache behind eyes", "blurred vision", "pounding head"],
+    "guidelines": "JNC 8 guideline: Lifestyle modifications are first-line: sodium restriction (<2.3g/day), DASH diet, regular aerobic exercise, and weight reduction. Pharmacological: ACE inhibitors or ARBs for non-black patients; calcium channel blockers or thiazide diuretics for black patients. Target BP: <140/90 mmHg for general population.",
+    "safetyRules": "Do not abruptly stop beta-blockers — taper gradually. Monitor potassium with ACE inhibitors. Avoid NSAIDs as they raise blood pressure.",
+    "redFlags": ["BP >180/120 mmHg", "chest pain with high BP", "altered consciousness", "visual disturbances with hypertension"]
+  },
+  {
+    "condition": "Type 2 Diabetes",
+    "keywords": ["diabetes", "high blood sugar", "frequent urination", "excessive thirst", "fatigue", "blurred vision", "slow healing", "tingling feet", "numbness feet"],
+    "guidelines": "ADA Standards of Care: First-line treatment is metformin combined with lifestyle modification. Add SGLT-2 inhibitor or GLP-1 agonist if cardiovascular disease or chronic kidney disease present. HbA1c target: <7% for most adults. Annual ophthalmological exam, foot examination, and renal function test recommended.",
+    "safetyRules": "Monitor renal function before starting metformin. Avoid metformin if eGFR <30. Hypoglycemia risk increases with insulin and sulfonylureas — educate patient on recognition and management.",
+    "redFlags": ["blood sugar > 400 mg/dL", "loss of consciousness", "fruity breath odor", "rapid breathing with confusion (DKA)", "not responding to glucose treatment"]
+  },
+  {
+    "condition": "Common Cold / Upper Respiratory Infection",
+    "keywords": ["runny nose", "stuffy nose", "sneezing", "sore throat", "mild fever", "congestion", "nasal congestion", "watery eyes"],
+    "guidelines": "CDC guideline: Common colds are viral (rhinovirus most common) — antibiotics are NOT indicated. Symptomatic treatment: rest, hydration, saline nasal rinse. Decongestants (pseudoephedrine) and antihistamines provide symptom relief. Honey for cough in adults. Duration: 7-10 days.",
+    "safetyRules": "Do not prescribe antibiotics for viral colds. Pseudoephedrine is contraindicated in hypertension. Avoid aspirin in children under 16 (Reye syndrome risk).",
+    "redFlags": ["fever >39.5°C lasting >5 days", "difficulty breathing", "chest pain", "severe headache with stiff neck", "symptoms worsening after 7-10 days"]
+  },
+  {
+    "condition": "Influenza (Flu)",
+    "keywords": ["flu", "influenza", "high fever", "body ache", "muscle pain", "fatigue severe", "sudden onset fever", "chills", "severe headache", "dry cough"],
+    "guidelines": "CDC guideline: Antiviral treatment (oseltamivir/Tamiflu) is most effective within 48 hours of symptom onset — recommended for high-risk patients (elderly, immunocompromised, pregnant). Supportive care: rest, fluids, acetaminophen or ibuprofen for fever. Annual influenza vaccination is the primary prevention strategy.",
+    "safetyRules": "Avoid aspirin in children. Monitor for secondary bacterial pneumonia — worsening after initial improvement is a warning sign. Antivirals reduce duration by ~1-2 days in healthy adults.",
+    "redFlags": ["difficulty breathing", "persistent chest pain or pressure", "confusion or altered consciousness", "symptoms that improve then return with worsening fever"]
+  },
+  {
+    "condition": "Gastroenteritis (Stomach Flu)",
+    "keywords": ["vomiting", "diarrhea", "nausea", "stomach cramps", "abdominal pain", "watery stool", "food poisoning", "stomach upset"],
+    "guidelines": "WHO guideline: Oral rehydration therapy (ORT) is the cornerstone of treatment. For adults: replace lost fluids with ORS or water with electrolytes. Anti-diarrheal agents (loperamide) may shorten duration in uncomplicated cases. Antibiotics only for confirmed bacterial causes (cholera, shigella, typhoid). BRAT diet (bananas, rice, applesauce, toast) during recovery.",
+    "safetyRules": "Avoid loperamide in bloody diarrhea or suspected bacterial infection. Dehydration is the primary risk, especially in elderly and young children. Hospitalization if unable to maintain oral intake.",
+    "redFlags": ["blood in stool", "high fever >39°C", "signs of severe dehydration (no urination >8h, sunken eyes, confusion)", "symptoms lasting >72 hours", "severe abdominal pain"]
+  },
+  {
+    "condition": "Urinary Tract Infection (UTI)",
+    "keywords": ["burning urination", "frequent urination", "painful urination", "cloudy urine", "blood in urine", "lower back pain", "pelvic pain", "uti", "urinary tract"],
+    "guidelines": "IDSA guideline: First-line antibiotics for uncomplicated UTI: nitrofurantoin (5 days) or trimethoprim-sulfamethoxazole (3 days) or fosfomycin (single dose). Avoid fluoroquinolones as first-line due to resistance. Increased fluid intake. Phenazopyridine for urinary pain relief (max 2 days). Culture and sensitivity if recurrent or complicated.",
+    "safetyRules": "Urine culture recommended before treating complicated UTIs. Avoid nitrofurantoin in late pregnancy or renal impairment. Fluoroquinolones reserved for resistant organisms or upper tract infection.",
+    "redFlags": ["fever with chills and flank pain (pyelonephritis)", "nausea and vomiting with UTI symptoms", "UTI in men (requires further workup)", "recurrent UTIs (>3/year)"]
+  },
+  {
+    "condition": "Pneumonia",
+    "keywords": ["pneumonia", "productive cough", "coughing phlegm", "coughing mucus", "chest pain breathing", "difficulty breathing", "shortness of breath", "fever with cough", "rattling chest"],
+    "guidelines": "IDSA/ATS guideline: Community-acquired pneumonia treatment: amoxicillin-clavulanate or azithromycin for outpatients without comorbidities. Respiratory fluoroquinolone for patients with comorbidities. Hospitalization criteria (CURB-65 score): confusion, urea >7mmol/L, RR ≥30, BP<90/60, age≥65. Oxygen supplementation if SpO2 <94%.",
+    "safetyRules": "Blood cultures before antibiotics in hospitalized patients. Assess severity with CURB-65. Monitor oxygen saturation. Aspiration pneumonia risk in patients with dysphagia.",
+    "redFlags": ["SpO2 <90%", "respiratory rate >30", "confusion", "systolic BP <90", "cyanosis", "unable to maintain oral intake"]
+  },
+  {
+    "condition": "Asthma",
+    "keywords": ["asthma", "wheezing", "whistling breath", "difficulty breathing", "shortness of breath exercise", "chest tightness", "nighttime cough", "seasonal breathing", "inhaler"],
+    "guidelines": "GINA guideline: Stepwise management. Step 1: As-needed SABA (salbutamol). Step 2: Add low-dose ICS (beclometasone). Step 3: Low-dose ICS + LABA. Step 4: Medium-dose ICS + LABA. Identify and avoid triggers (allergens, smoke, NSAIDs). Action plan for exacerbations. Annual review.",
+    "safetyRules": "Do not rely solely on SABA — overuse indicates poor control. ICS reduces risk of exacerbations significantly. Oral steroids for acute exacerbations. Avoid aspirin/NSAIDs in aspirin-exacerbated respiratory disease.",
+    "redFlags": ["SpO2 <92%", "unable to speak in sentences", "silent chest on auscultation", "cyanosis", "not improving with bronchodilator after 3 doses"]
+  },
+  {
+    "condition": "Allergic Rhinitis",
+    "keywords": ["hay fever", "allergic rhinitis", "sneezing", "itchy nose", "itchy eyes", "runny nose clear", "watery eyes", "pollen allergy", "dust allergy", "seasonal allergy"],
+    "guidelines": "ARIA guideline: Non-pharmacological: allergen avoidance, HEPA filters, nasal saline irrigation. Pharmacological first-line: intranasal corticosteroids (fluticasone, mometasone). Second generation antihistamines (cetirizine, loratadine) for mild or intermittent symptoms. Allergen immunotherapy for moderate-severe persistent cases.",
+    "safetyRules": "First generation antihistamines (diphenhydramine) cause sedation — avoid in drivers or heavy machinery operators. Nasal decongestants should not be used >3 days (rebound congestion).",
+    "redFlags": ["nasal polyps", "unilateral nasal obstruction", "blood-stained nasal discharge", "loss of smell with facial pain (sinusitis)"]
+  },
+  {
+    "condition": "Anxiety Disorder / Panic Attack",
+    "keywords": ["anxiety", "panic attack", "heart racing", "palpitations", "breathing fast", "hyperventilation", "fear", "worry", "chest tightness anxiety", "dizziness anxious", "sweating nervous"],
+    "guidelines": "NICE guideline: First-line: Cognitive Behavioral Therapy (CBT). SSRIs (sertraline, escitalopram) are first-line pharmacotherapy. For panic disorder, regular SSRI use prevents recurrence. Short-term benzodiazepines only for acute severe anxiety. Avoid caffeine, alcohol. Mindfulness and breathing exercises are effective adjuncts.",
+    "safetyRules": "Benzodiazepines have dependence risk — limit to 2-4 weeks maximum. SSRIs may worsen anxiety initially — start low, go slow. Rule out cardiac causes for palpitations before diagnosing anxiety.",
+    "redFlags": ["first panic attack ever", "palpitations with syncope", "chest pain with exertion", "age >40 with first panic attack (rule out cardiac)"]
+  },
+  {
+    "condition": "Depression",
+    "keywords": ["depression", "feeling sad", "no motivation", "hopeless", "worthless", "no energy", "can't sleep", "oversleeping", "no appetite", "lost interest", "anhedonia", "crying", "empty feeling"],
+    "guidelines": "NICE guideline: Mild depression: watchful waiting + guided self-help + exercise. Moderate-severe: SSRIs first-line (fluoxetine, sertraline). CBT equally effective to medication. Antidepressants take 2-4 weeks for effect — continue minimum 6 months post-remission. Regular follow-up essential to assess suicidal ideation.",
+    "safetyRules": "Always screen for suicidal ideation. Serotonin syndrome risk with combination of serotonergic drugs. SSRIs may increase suicidal thoughts in first 2 weeks — monitor closely, especially in those under 25.",
+    "redFlags": ["active suicidal thoughts", "self-harm", "psychosis", "inability to care for self", "rapid mood swings (possible bipolar)"]
+  },
+  {
+    "condition": "Gastroesophageal Reflux Disease (GERD)",
+    "keywords": ["heartburn", "acid reflux", "gerd", "burning chest", "burning throat", "regurgitation", "sour taste", "belching", "indigestion", "dyspepsia", "after eating burning"],
+    "guidelines": "ACG guideline: Lifestyle: elevate head of bed, avoid trigger foods (fatty, spicy, acidic, caffeine, alcohol), avoid lying down 3 hours after meals, weight loss. PPIs (omeprazole, pantoprazole) are first-line pharmacotherapy — 4-8 week course. H. pylori testing if dyspepsia present. Endoscopy if alarm features or refractory symptoms.",
+    "safetyRules": "Long-term PPI use associated with Clostridium difficile, magnesium deficiency, and potential osteoporosis — use lowest effective dose. Avoid NSAIDs and aspirin with GERD. H2 blockers as alternative to PPIs.",
+    "redFlags": ["dysphagia (difficulty swallowing)", "odynophagia (painful swallowing)", "unintentional weight loss", "vomiting blood", "symptoms not responding to PPIs after 8 weeks"]
+  },
+  {
+    "condition": "Iron Deficiency Anemia",
+    "keywords": ["anemia", "tiredness", "fatigue severe", "pale skin", "shortness of breath mild", "dizziness standing", "brittle nails", "cold hands", "craving ice", "pica", "pallor"],
+    "guidelines": "WHO guideline: Oral iron supplementation is first-line: ferrous sulfate 325mg 3x daily (most cost-effective). Take on empty stomach with Vitamin C to enhance absorption. Dietary advice: increase red meat, legumes, fortified foods. Treat underlying cause (blood loss, poor diet, malabsorption). Recheck hemoglobin in 4-6 weeks.",
+    "safetyRules": "Iron can cause constipation and dark stools — inform patient. IV iron for severe anemia, malabsorption, or intolerance to oral iron. Always investigate cause of anemia in adult males and postmenopausal women (rule out GI blood loss).",
+    "redFlags": ["hemoglobin <7 g/dL", "signs of heart failure due to anemia", "unexplained blood loss", "anemia not responding to iron therapy"]
+  },
+  {
+    "condition": "Hypothyroidism",
+    "keywords": ["thyroid", "hypothyroid", "weight gain unexplained", "fatigue hypothyroid", "feeling cold", "cold intolerance", "constipation", "dry skin", "hair loss", "slow heart rate", "brain fog", "depression thyroid"],
+    "guidelines": "ATA guideline: Levothyroxine (T4) monotherapy is the standard treatment. Start at low dose (25-50 mcg) and titrate based on TSH levels every 6-8 weeks. Target TSH: 0.5-2.5 mIU/L for most patients. Take on empty stomach, 30-60 minutes before food. Lifelong treatment typically required.",
+    "safetyRules": "Many drugs interfere with levothyroxine absorption (calcium, iron, PPIs) — take 4 hours apart. Regular TSH monitoring required. Overdose causes atrial fibrillation and osteoporosis.",
+    "redFlags": ["myxedema coma (severe hypothyroidism with altered consciousness)", "rapidly enlarging thyroid goiter", "thyroid nodule with hoarseness or dysphagia"]
+  },
+  {
+    "condition": "Urticaria (Hives)",
+    "keywords": ["hives", "urticaria", "itchy rash", "raised rash", "welts", "itching skin", "skin bumps", "allergic rash", "red patches itchy"],
+    "guidelines": "EAACI guideline: First-line: non-sedating second-generation H1 antihistamines (cetirizine, loratadine, fexofenadine). Up-dose antihistamines up to 4x licensed dose if inadequate response. Identify and avoid triggers. Omalizumab (anti-IgE) for chronic urticaria not responding to antihistamines. Most acute urticaria resolves within 6 weeks.",
+    "safetyRules": "Exclude anaphylaxis if urticaria accompanied by tongue/throat swelling or difficulty breathing — this requires epinephrine. Avoid aspirin and NSAIDs (can exacerbate). Rule out systemic causes if chronic.",
+    "redFlags": ["throat swelling", "difficulty breathing", "hypotension", "angioedema of face or tongue", "systemic symptoms with rash"]
+  },
+  {
+    "condition": "Low Back Pain",
+    "keywords": ["back pain", "lower back pain", "lumbar pain", "back ache", "sciatica", "pain radiating leg", "shooting pain leg", "back stiffness", "slipped disc", "herniated disc"],
+    "guidelines": "NICE guideline: First-line: self-management (stay active, avoid bed rest), NSAIDs (ibuprofen), and topical diclofenac gel. Weak opioids for short-term if NSAIDs insufficient. Refer for physiotherapy if not improving at 4-6 weeks. Imaging (X-ray/MRI) not routinely indicated for non-specific back pain. Cognitive behavioral therapy for chronic back pain.",
+    "safetyRules": "NSAIDs require caution in elderly, hypertension, and renal disease. Avoid long-term opioids. Bed rest worsens outcomes — keep moving. Muscle relaxants (diazepam) short-term only.",
+    "redFlags": ["saddle anesthesia", "bowel or bladder dysfunction", "progressive neurological deficit", "fever with back pain", "nocturnal pain awakening from sleep", "history of cancer with new back pain", "severe trauma"]
+  },
+  {
+    "condition": "Dengue Fever",
+    "keywords": ["dengue", "dengue fever", "mosquito bite fever", "bone pain fever", "breakbone fever", "rash with fever", "joint pain fever", "eye pain fever", "thrombocytopenia"],
+    "guidelines": "WHO guideline: Supportive management — rest, oral rehydration to maintain good urine output, paracetamol for fever and pain. Avoid aspirin, ibuprofen, and NSAIDs (increase bleeding risk). Monitor for warning signs daily. Hospitalize if any warning signs or patient cannot maintain oral hydration. Complete blood count monitoring.",
+    "safetyRules": "NSAIDs and aspirin are CONTRAINDICATED in dengue — severe bleeding risk. No antiviral treatment. Platelet transfusion only for active bleeding, not prophylactically. Report to health authorities.",
+    "redFlags": ["abdominal pain or tenderness", "persistent vomiting", "bleeding (gums, nose, urine)", "rapid breathing", "fatigue and restlessness", "platelets <100,000", "plasma leakage signs"]
+  },
+  {
+    "condition": "Malaria",
+    "keywords": ["malaria", "cyclical fever", "fever chills sweating", "returning from malaria area", "tropical fever", "high fever chills", "mosquito area fever"],
+    "guidelines": "WHO guideline: Diagnosis by rapid diagnostic test (RDT) or microscopy before treatment. P. falciparum: artemisinin-based combination therapy (ACT) — artemether-lumefantrine or artesunate-amodiaquine. Severe malaria: IV artesunate. P. vivax: chloroquine + primaquine (check G6PD before primaquine). Prophylaxis for travelers: doxycycline or mefloquine or atovaquone-proguanil.",
+    "safetyRules": "Never treat empirically without diagnosis. Primaquine contraindicated in G6PD deficiency and pregnancy. Quinine causes hypoglycemia when IV — monitor glucose. Timely treatment prevents severe disease.",
+    "redFlags": ["altered consciousness", "seizures", "severe anemia", "jaundice", "dark urine", "respiratory distress", "repeated vomiting preventing oral medication"]
+  },
+  {
+    "condition": "Tuberculosis (TB)",
+    "keywords": ["tuberculosis", "tb", "chronic cough", "coughing blood", "night sweats", "weight loss cough", "prolonged cough weeks", "blood in sputum", "hemoptysis"],
+    "guidelines": "WHO guideline: Standard 6-month regimen — Intensive phase: HRZE (isoniazid, rifampicin, pyrazinamide, ethambutol) × 2 months. Continuation phase: HR (isoniazid, rifampicin) × 4 months. Drug susceptibility testing before treatment. Contact tracing mandatory. DOTS (directly observed therapy) recommended. Test for HIV co-infection.",
+    "safetyRules": "Never give monotherapy — always combination to prevent resistance. Monitor liver enzymes monthly (hepatotoxicity). Rifampicin turns urine orange — warn patient. Report all TB cases to health authorities. Isoniazid — supplement pyridoxine (B6) to prevent peripheral neuropathy.",
+    "redFlags": ["multi-drug resistant TB", "HIV co-infection", "hemoptysis >200ml", "respiratory failure", "extrapulmonary TB (meningitis, pericarditis, kidney)"]
+  },
+  {
+    "condition": "Chickenpox (Varicella)",
+    "keywords": ["chickenpox", "varicella", "itchy blisters", "red spots", "vesicular rash", "blisters spreading", "fever with spots", "chicken pox"],
+    "guidelines": "Supportive: antihistamines (cetirizine, diphenhydramine) for itch, calamine lotion, paracetamol for fever. Keep nails trimmed to prevent bacterial superinfection from scratching. Antiviral (acyclovir) within 24 hours of rash onset for high-risk patients (adults, immunocompromised, pregnant, neonates). Isolate until all lesions have crusted.",
+    "safetyRules": "Aspirin is CONTRAINDICATED in children with chickenpox (Reye syndrome). Avoid ibuprofen — may increase risk of necrotizing fasciitis. Varicella vaccine prevents disease and reduces severity in exposed non-immune individuals.",
+    "redFlags": ["rash in immunocompromised patient", "pneumonia", "encephalitis (seizures, confusion)", "severe bacterial superinfection", "pregnant with no immunity to varicella"]
+  },
+  {
+    "condition": "Hypertensive Crisis",
+    "keywords": ["very high blood pressure", "blood pressure 180", "bp 200", "hypertensive crisis", "blood pressure emergency", "severe hypertension"],
+    "guidelines": "URGENT: Hypertensive urgency (no end-organ damage): oral antihypertensives, reduce BP over 24-48 hours. Hypertensive emergency (with end-organ damage): IV labetalol or nicardipine, reduce MAP by 25% in first hour in ICU. Investigations: ECG, chest X-ray, urine for protein, renal function, fundoscopy.",
+    "safetyRules": "Do NOT reduce BP too rapidly — risk of stroke or MI from hypoperfusion. Sublingual nifedipine is CONTRAINDICATED — causes uncontrolled BP drop. Always assess for end-organ damage (neuro, cardiac, renal, ophthalmological).",
+    "redFlags": ["chest pain with BP >180", "altered consciousness", "seizure", "severe headache", "papilledema", "proteinuria", "acute kidney injury"]
+  },
+  {
+    "condition": "Migraine with Aura",
+    "keywords": ["visual aura", "zigzag lines vision", "visual disturbance before headache", "flashes before headache", "numbness before headache", "tingling before headache"],
+    "guidelines": "Same as migraine management. For aura specifically: oral triptans are first-line for moderate-severe attacks. Key distinction from stroke: aura symptoms spread gradually (over 5-30 minutes) vs. stroke symptoms are sudden. Combined oral contraceptives are relatively contraindicated in migraine with aura (increased stroke risk).",
+    "safetyRules": "Do not use combined OCP in migraine with aura — use progestogen-only methods. Triptan overuse is a common problem. Aura does not always precede headache.",
+    "redFlags": ["first-ever aura or different from usual", "aura symptoms lasting >60 minutes", "aura without headache in patients >40", "motor weakness with aura"]
+  },
+  {
+    "condition": "Rheumatoid Arthritis",
+    "keywords": ["joint pain both hands", "morning stiffness", "swollen joints symmetric", "painful joints", "rheumatoid", "joint stiffness morning", "multiple joint pain"],
+    "guidelines": "ACR/EULAR guideline: Early aggressive treatment is key — DMARDs within 3-6 months of symptom onset. First-line DMARD: methotrexate. Add folic acid to reduce side effects. Target: remission or low disease activity by 6 months. Biological agents (TNF inhibitors, JAK inhibitors) for inadequate DMARD response. NSAIDs and corticosteroids for symptom control only.",
+    "safetyRules": "Methotrexate requires regular LFT, FBC, and renal monitoring. Avoid live vaccines with biologics. Screen for TB before starting biologics. Corticosteroids should not be used as sole long-term treatment.",
+    "redFlags": ["joint destruction on X-ray", "high CRP with fever (rule out septic arthritis)", "progressive disability", "extra-articular manifestations (lung, eye, heart)"]
+  },
+  {
+    "condition": "Polycystic Ovary Syndrome (PCOS)",
+    "keywords": ["pcos", "irregular periods", "missed periods", "excess hair growth", "hirsutism", "acne hormonal", "weight gain hormonal", "fertility issues", "polycystic ovary"],
+    "guidelines": "Endocrine Society guideline: Lifestyle modification (weight loss of just 5-10% improves menstrual regularity and fertility). Metformin for metabolic features and menstrual regulation. Combined OCP for menstrual regulation and hirsutism (anti-androgen activity). Letrozole (preferred over clomiphene) for ovulation induction to treat infertility. Screen for type 2 diabetes and metabolic syndrome.",
+    "safetyRules": "Combined OCP should not be used if trying to conceive. Metformin causes GI side effects — start low. Spironolactone for hirsutism is teratogenic — use contraception.",
+    "redFlags": ["severe virilization", "rapidly progressive hirsutism", "amenorrhea >12 months without diagnosis", "glucose >200 mg/dL"]
+  },
+  {
+    "condition": "Kidney Stones (Nephrolithiasis)",
+    "keywords": ["kidney stone", "kidney pain", "flank pain", "loin pain", "pain radiating groin", "blood in urine", "hematuria", "painful urination stone", "stones urine"],
+    "guidelines": "EAU guideline: Small stones (<5mm) — conservative management: increased fluid intake (>2.5L/day), NSAIDs or opioids for pain, alpha-blockers (tamsulosin) facilitate passage. Large stones (>10mm) or obstructing stones: urological intervention (ESWL, ureteroscopy, PCNL). 24-hour urine metabolic workup for recurrent stones.",
+    "safetyRules": "NSAIDs contraindicated in renal impairment. Avoid dehydration. Uric acid stones respond to urinary alkalinization (potassium citrate). Calcium oxalate stones: avoid oxalate-rich foods and limit animal protein.",
+    "redFlags": ["fever with kidney stone (infected hydronephrosis = emergency)", "single functioning kidney with obstruction", "anuria", "intractable pain or vomiting", "worsening renal function"]
+  },
+  {
+    "condition": "Appendicitis",
+    "keywords": ["appendicitis", "right lower abdomen pain", "right side abdomen", "pain near belly button moving right", "periumbilical pain", "fever abdominal pain", "pain worse moving"],
+    "guidelines": "Surgical guideline: Diagnosis clinical (McBurney's point tenderness, Rovsing's sign, Alvarado score) + CT scan or ultrasound. Definitive treatment: appendectomy (laparoscopic preferred). Antibiotics before surgery to reduce infection. Non-operative management with antibiotics may be considered for uncomplicated appendicitis in selected patients.",
+    "safetyRules": "CT scan is gold standard but involves radiation. Ultrasound first in children and pregnant women. Do NOT give analgesics before assessment — may mask signs. Perforated appendicitis requires emergency surgery.",
+    "redFlags": ["rebound tenderness", "rigid abdomen", "fever >38.5°C with abdominal pain", "pain lasting >24 hours", "signs of peritonitis"]
+  },
+  {
+    "condition": "Sinusitis",
+    "keywords": ["sinusitis", "sinus infection", "sinus pain", "facial pain", "pressure face", "nasal discharge", "green mucus", "yellow mucus", "headache forehead", "cheek pain", "blocked nose"],
+    "guidelines": "IDSA guideline: Most sinusitis is viral — do NOT prescribe antibiotics for first 7-10 days. Symptomatic treatment: nasal saline irrigation (most effective non-pharmacological), intranasal corticosteroids, analgesics, decongestants (short-term). Antibiotics (amoxicillin-clavulanate) only for bacterial sinusitis: symptoms >10 days, severe symptoms, or worsening after initial improvement.",
+    "safetyRules": "Avoid nasal decongestants >3 days. Most sinusitis is viral — antibiotics do not speed recovery in first 10 days. CT scan only for complicated or recurrent sinusitis.",
+    "redFlags": ["orbital cellulitis (eye swelling, displaced eye)", "altered consciousness", "stiff neck with sinusitis", "frontal bone tenderness (Pott's puffy tumor)", "vision changes"]
+  },
+  {
+    "condition": "Eczema / Atopic Dermatitis",
+    "keywords": ["eczema", "atopic dermatitis", "itchy patches", "dry skin itchy", "skin flare", "skin inflammation", "red itchy rash", "rough skin patches", "childhood rash", "flexural rash"],
+    "guidelines": "NICE guideline: Emollients are the cornerstone of treatment — apply liberally and frequently (500g/week). Mild-moderate flares: mild-moderate topical corticosteroids. Step up: potent corticosteroids for short courses on thick skin areas. Topical calcineurin inhibitors (tacrolimus) for sensitive areas (face, eyelids). Antihistamines for itch. Wet wrapping for severe flares.",
+    "safetyRules": "Topical steroids should not be used long-term on face or skin folds. Proactive treatment (applying to previously affected areas) prevents flares. Bleach baths can reduce S. aureus colonization.",
+    "redFlags": ["widespread infection (oozing, crusting)", "fever with eczema (infected eczema)", "eczema herpeticum (painful blisters in eczema patient)", "severe restriction of activities"]
+  },
+  {
+    "condition": "Hyponatremia (Low Sodium)",
+    "keywords": ["low sodium", "hyponatremia", "nausea weakness confusion", "headache confusion", "water intoxication", "overhydration"],
+    "guidelines": "Severity determines treatment speed. Mild/chronic: fluid restriction to 500-1000ml/day. Moderate: identify and treat cause (SIADH, heart failure, liver disease). Severe (Na<120 with symptoms): 3% hypertonic saline — correct sodium by no more than 8-10 mEq/L per 24 hours. Monitor sodium every 2-4 hours in acute management.",
+    "safetyRules": "Rapid correction causes osmotic demyelination syndrome (central pontine myelinolysis) — potentially permanent neurological damage. Never correct by >12 mEq/L in 24 hours in chronic hyponatremia.",
+    "redFlags": ["seizures", "respiratory arrest", "Glasgow Coma Score <12", "Na <115 mEq/L", "acute symptomatic hyponatremia"]
+  }
+]

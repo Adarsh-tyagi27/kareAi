@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const { runDiagnosis } = require('./agent');
 const {
   connectDB,
   createUser,
@@ -168,72 +169,31 @@ app.post('/api/intake', requireAuth, async (req, res) => {
   }
 
   try {
-    // Attempt to extract GEMINI key securely from top-level .env or process.env
-    let apiKey = process.env.VITE_GEMINI_API_KEY || process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      try {
-        const fs = require('fs');
-        const path = require('path');
-        const envPath = path.resolve(__dirname, '../.env');
-        if (fs.existsSync(envPath)) {
-          const envContent = fs.readFileSync(envPath, 'utf8');
-          const match = envContent.match(/VITE_GEMINI_API_KEY=(.*)/);
-          if (match) apiKey = match[1].trim();
-        }
-      } catch (e) {}
-    }
+    // Fetch recent intake history for follow-up context
+    const pastDiagnoses = await listIntakeRecords(userId, 5, 0);
 
-    let aiResult = null;
-    if (apiKey) {
-      const prompt = `You are an expert medical AI. A patient has described these symptoms: "${symptoms}". Based on these symptoms, predict the most likely disease or condition. Respond with pure JSON (no markdown formatting covering the JSON, no code blocks) containing exactly these 4 keys:
-      "predicted_disease" (string - name of the condition),
-      "description" (string - strictly maximum 3 or 4 lines total. Start with a brief empathetic 1-sentence response, followed by exactly \\n\\n and a very short bulleted list of 2 or 3 brief points),
-      "recommended_medication" (string - ONLY the medicine names as a comma-separated list, absolutely no extra conversational text or instructions),
-      "recommended_specialist" (string - ONLY the medical specialty name, e.g., "Cardiology", "Neurology", "ENT", "General Medicine", etc.).`;
+    // Run the full agent pipeline:
+    // Red-Flag → RAG Retrieval → Gemini (grounded) → Validation → Follow-Up
+    const { aiResult, escalation, ragSources, followUp } = await runDiagnosis(
+      symptoms,
+      Array.isArray(tags) ? tags : [],
+      pastDiagnoses
+    );
 
-      const geminiRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: "application/json" }
-        })
-      });
-
-      if (geminiRes.ok) {
-        const data = await geminiRes.json();
-        let rawText = data.candidates[0].content.parts[0].text;
-        rawText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
-        try {
-          aiResult = JSON.parse(rawText);
-        } catch (e) {
-          console.error("Failed to parse Gemini input:", rawText);
-          throw new Error("AI returned malformed JSON");
-        }
-      } else {
-        console.error('Gemini API Error details:', await geminiRes.text());
-        aiResult = {
-          predicted_disease: "API Error (Backend)",
-          description: "There was an error connecting to the Gemini API during analysis.",
-          recommended_medication: "Please try again later or consult a physician."
-        };
-      }
-    } else {
-      // Graceful fallback if no API key is set
-      aiResult = {
-        predicted_disease: "Viral Infection (Simulated backend fallback)",
-        description: "Your symptoms align natively with a common viral illness. This is a simulated backend response because your VITE_GEMINI_API_KEY is not configured.",
-        recommended_medication: "Rest, Hydration, and OTC pain relievers (e.g. Acetaminophen or Ibuprofen)."
-      };
-    }
-
-    // Save Intake Record
+    // Persist the intake record
     const newRecord = await createIntakeRecord({ userId, symptoms, tags, aiResult });
 
-    // Send AI data back cleanly to the frontend wrapper
-    res.json({ id: newRecord.id, message: 'Intake record created successfully', aiResult });
+    // Return enriched response
+    res.json({
+      id: newRecord.id,
+      message: 'Intake record created successfully',
+      aiResult,
+      escalation,      // red-flag escalation data (null if no red flags)
+      ragSources,      // which medical conditions were retrieved for context
+      followUp,        // adaptive follow-up plan (null if critical or no history)
+    });
   } catch (error) {
-    console.error(error);
+    console.error('[Server] /api/intake error:', error);
     res.status(500).json({ error: error.message });
   }
 });

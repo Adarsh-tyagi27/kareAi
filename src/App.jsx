@@ -10,6 +10,7 @@ import Admin from './pages/Admin';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import NearbyFacilities from './pages/NearbyFacilities';
+import Trends from './pages/Trends';
 import SOSButton from './components/SOSButton';
 import { useAuth } from './context/AuthContext';
 
@@ -85,6 +86,7 @@ function App() {
           <Route path="/labs" element={<LabAnalysis />} />
           <Route path="/appointments" element={<Appointments />} />
           <Route path="/nearby" element={<NearbyFacilities />} />
+          <Route path="/trends" element={<Trends />} />
           <Route path="/profile" element={<Profile />} />
           <Route
             path="/admin"

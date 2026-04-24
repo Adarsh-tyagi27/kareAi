@@ -49,6 +49,19 @@ export default function Intake() {
     const saved = window.sessionStorage.getItem('careai_last_intake_doctors');
     return saved ? JSON.parse(saved) : [];
   });
+  const [escalation, setEscalation] = useState(() => {
+    const saved = window.sessionStorage.getItem('careai_last_escalation');
+    return saved ? JSON.parse(saved) : null;
+  });
+  const [ragSources, setRagSources] = useState(() => {
+    const saved = window.sessionStorage.getItem('careai_last_rag_sources');
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [followUp, setFollowUp] = useState(() => {
+    const saved = window.sessionStorage.getItem('careai_last_follow_up');
+    return saved ? JSON.parse(saved) : null;
+  });
+  const [showCriticalAlert, setShowCriticalAlert] = useState(false);
   const navigate = useNavigate();
   const { currentUser, apiFetch } = useAuth();
 
@@ -112,6 +125,26 @@ export default function Intake() {
         setRandomDoctors(docs);
         window.sessionStorage.setItem('careai_last_intake_result', JSON.stringify(data.aiResult));
         window.sessionStorage.setItem('careai_last_intake_doctors', JSON.stringify(docs));
+
+        if (data.escalation) {
+          setEscalation(data.escalation);
+          setShowCriticalAlert(true);
+          window.sessionStorage.setItem('careai_last_escalation', JSON.stringify(data.escalation));
+        } else {
+          setEscalation(null);
+          window.sessionStorage.removeItem('careai_last_escalation');
+        }
+        if (data.ragSources?.length) {
+          setRagSources(data.ragSources);
+          window.sessionStorage.setItem('careai_last_rag_sources', JSON.stringify(data.ragSources));
+        }
+        if (data.followUp) {
+          setFollowUp(data.followUp);
+          window.sessionStorage.setItem('careai_last_follow_up', JSON.stringify(data.followUp));
+        } else {
+          setFollowUp(null);
+          window.sessionStorage.removeItem('careai_last_follow_up');
+        }
       } else {
         alert("Symptoms received, but AI analysis failed in the backend.");
       }
@@ -126,8 +159,15 @@ export default function Intake() {
   const clearAnalysis = () => {
     setAnalysisResult(null);
     setRandomDoctors([]);
+    setEscalation(null);
+    setRagSources([]);
+    setFollowUp(null);
+    setShowCriticalAlert(false);
     window.sessionStorage.removeItem('careai_last_intake_result');
     window.sessionStorage.removeItem('careai_last_intake_doctors');
+    window.sessionStorage.removeItem('careai_last_escalation');
+    window.sessionStorage.removeItem('careai_last_rag_sources');
+    window.sessionStorage.removeItem('careai_last_follow_up');
   };
 
   const handleOpenBookingModal = (doctor) => {
@@ -381,14 +421,53 @@ export default function Intake() {
                     </p>
                   </div>
 
+                  {ragSources.length > 0 && (
+                    <div className="flex flex-wrap gap-2 items-center">
+                      <span className="text-xs font-bold text-slate-400 flex items-center gap-1">
+                        <span className="material-symbols-outlined text-[13px]">library_books</span>
+                        Grounded in:
+                      </span>
+                      {ragSources.map((src, i) => (
+                        <span key={i} className="text-[11px] font-semibold bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800/50 px-2 py-0.5 rounded-full">
+                          {src}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
                   <div className="bg-white/60 dark:bg-slate-900/60 p-5 rounded-2xl border border-slate-200/50 dark:border-slate-700/50 backdrop-blur-md">
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                       <span className="material-symbols-outlined text-lg text-emerald-500">medication</span>
-                      Recommended Medication
+                      Recommended Medications
                     </h4>
-                    <p className="text-slate-600 dark:text-slate-300 font-medium">
-                      {analysisResult.recommended_medication}
-                    </p>
+                    {Array.isArray(analysisResult.recommended_medications) && analysisResult.recommended_medications.length > 0 ? (
+                      <div className="space-y-3">
+                        {analysisResult.recommended_medications.map((med, idx) => (
+                          <div key={idx} className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
+                            <div className="flex items-center gap-2 mb-2">
+                              <span className="material-symbols-outlined text-emerald-500 text-[18px]">pill</span>
+                              <span className="font-bold text-slate-900 dark:text-white">{med.name}</span>
+                              {med.dosage && med.dosage !== 'As directed by physician' && (
+                                <span className="ml-auto text-xs font-bold bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full">{med.dosage}</span>
+                              )}
+                            </div>
+                            <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                              {med.frequency && <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[12px]">schedule</span>{med.frequency}</span>}
+                              {med.duration && <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[12px]">calendar_month</span>{med.duration}</span>}
+                              {med.notes && <span className="col-span-2 flex items-center gap-1 text-amber-600 dark:text-amber-400"><span className="material-symbols-outlined text-[12px]">info</span>{med.notes}</span>}
+                            </div>
+                          </div>
+                        ))}
+                        <p className="text-[11px] text-slate-400 flex items-center gap-1">
+                          <span className="material-symbols-outlined text-[12px]">warning</span>
+                          Consult your physician before starting any medication.
+                        </p>
+                      </div>
+                    ) : (
+                      <p className="text-slate-600 dark:text-slate-300 font-medium">
+                        {analysisResult.recommended_medication || 'Please consult a physician for medication advice.'}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -425,6 +504,43 @@ export default function Intake() {
                 </div>
               </div>
 
+              {followUp && (
+                <div className="mt-8 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-3xl p-6">
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-4">
+                    <span className="material-symbols-outlined text-primary">event_repeat</span>
+                    Your Follow-Up Plan
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-700">
+                      <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Follow-Up In</p>
+                      <p className="text-lg font-bold text-primary">{followUp.followUpIn}</p>
+                    </div>
+                    <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-700">
+                      <p className="text-xs font-bold text-red-400 uppercase tracking-wider mb-1 flex items-center gap-1"><span className="material-symbols-outlined text-[13px]">emergency</span>Seek Emergency Care If</p>
+                      <p className="text-sm text-slate-700 dark:text-slate-300">{followUp.warningSign}</p>
+                    </div>
+                    {followUp.monitorSymptoms?.length > 0 && (
+                      <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-700">
+                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Monitor These</p>
+                        <ul className="space-y-1">{followUp.monitorSymptoms.map((s, i) => <li key={i} className="text-sm text-slate-600 dark:text-slate-300 flex items-start gap-1.5"><span className="material-symbols-outlined text-[13px] text-amber-500 mt-0.5">radio_button_checked</span>{s}</li>)}</ul>
+                      </div>
+                    )}
+                    {followUp.lifestyleAdvice?.length > 0 && (
+                      <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-700">
+                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Lifestyle Advice</p>
+                        <ul className="space-y-1">{followUp.lifestyleAdvice.map((a, i) => <li key={i} className="text-sm text-slate-600 dark:text-slate-300 flex items-start gap-1.5"><span className="material-symbols-outlined text-[13px] text-emerald-500 mt-0.5">check_circle</span>{a}</li>)}</ul>
+                      </div>
+                    )}
+                  </div>
+                  {followUp.recurringPattern && (
+                    <div className="mt-4 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/30 rounded-xl flex items-start gap-2">
+                      <span className="material-symbols-outlined text-amber-500 text-[18px] shrink-0 mt-0.5">trending_up</span>
+                      <p className="text-sm text-amber-700 dark:text-amber-300">{followUp.recurringPattern}</p>
+                    </div>
+                  )}
+                </div>
+              )}
+
               <div className="mt-8 text-center border-t border-slate-200 dark:border-slate-800 pt-6">
                 <button
                   onClick={clearAnalysis}
@@ -438,6 +554,42 @@ export default function Intake() {
           )}
         </div>
       </div>
+
+      {/* Critical Escalation Modal */}
+      {showCriticalAlert && escalation && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-300">
+            <div className="bg-gradient-to-br from-red-600 to-red-800 p-6 text-white relative overflow-hidden">
+              <div className="absolute -top-4 -right-4 w-32 h-32 bg-white/10 rounded-full" />
+              <div className="relative z-10 flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+                  <span className="material-symbols-outlined text-white text-3xl animate-pulse">emergency</span>
+                </div>
+                <div>
+                  <span className="text-xs font-black uppercase tracking-widest text-red-200">{escalation.level} ALERT</span>
+                  <h2 className="text-xl font-black text-white leading-tight">{escalation.condition}</h2>
+                </div>
+              </div>
+            </div>
+            <div className="p-6 space-y-4">
+              <p className="text-slate-700 dark:text-slate-300 text-[15px] leading-relaxed font-medium">{escalation.action}</p>
+              <a
+                href="tel:112"
+                className="w-full flex items-center justify-center gap-3 py-4 bg-red-600 hover:bg-red-700 text-white font-black text-lg rounded-2xl shadow-xl shadow-red-500/30 transition-all active:scale-95"
+              >
+                <span className="material-symbols-outlined text-2xl">call</span>
+                Call 112 — Emergency Services
+              </a>
+              <button
+                onClick={() => setShowCriticalAlert(false)}
+                className="w-full py-3 border-2 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+              >
+                View AI Analysis Anyway
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Booking Modal Overlay (Same as Appointments page) */}
       {selectedDoctor && (

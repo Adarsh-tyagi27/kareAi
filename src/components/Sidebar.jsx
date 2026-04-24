@@ -10,6 +10,7 @@ export default function Sidebar() {
     { to: '/labs', icon: 'science', label: 'Labs' },
     { to: '/appointments', icon: 'calendar_today', label: 'Appointments' },
     { to: '/nearby', icon: 'location_on', label: 'Nearby' },
+    { to: '/trends', icon: 'trending_up', label: 'Trends' },
     { to: '/profile', icon: 'person', label: 'Profile' },
   ];
 
