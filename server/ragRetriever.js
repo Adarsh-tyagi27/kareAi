@@ -39,20 +39,9 @@ const cosineSimilarity = (vecA, vecB) => {
 
 // ── API Key Resolution ───────────────────────────────────────────────────────
 
-const getApiKey = () => {
-  let apiKey = process.env.VITE_GEMINI_API_KEY || process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    try {
-      const envPath = path.resolve(__dirname, '../.env');
-      if (fs.existsSync(envPath)) {
-        const content = fs.readFileSync(envPath, 'utf8');
-        const match = content.match(/VITE_GEMINI_API_KEY=(.*)/);
-        if (match) apiKey = match[1].trim();
-      }
-    } catch (_) {}
-  }
-  return apiKey;
-};
+// API key is loaded from server/.env via dotenv (configured at server startup).
+// Do NOT use VITE_GEMINI_API_KEY — that prefix is for client-side Vite bundles.
+const getApiKey = () => process.env.GEMINI_API_KEY || null;
 
 // ── Embeddings Cache ─────────────────────────────────────────────────────────
 

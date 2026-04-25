@@ -2,6 +2,20 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
+// Password rules — must match server-side Zod schema in server.js
+const PASSWORD_RULES = [
+  { test: (p) => p.length >= 8,            label: 'At least 8 characters' },
+  { test: (p) => /[A-Z]/.test(p),          label: 'One uppercase letter (A–Z)' },
+  { test: (p) => /[0-9]/.test(p),          label: 'One number (0–9)' },
+  { test: (p) => /[^a-zA-Z0-9]/.test(p),  label: 'One special character (!@#$ …)' },
+];
+
+const validatePassword = (password) => {
+  const failed = PASSWORD_RULES.find((rule) => !rule.test(password));
+  if (failed) return `Password needs: ${failed.label}.`;
+  return null;
+};
+
 export default function Signup() {
   const navigate = useNavigate();
   const { signup } = useAuth();
@@ -14,31 +28,68 @@ export default function Signup() {
   const [errorMessage, setErrorMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const handleChange = (field) => (event) => {
+    setFormData((current) => ({ ...current, [field]: event.target.value }));
+    setErrorMessage('');
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setErrorMessage('');
 
-    if (formData.password !== formData.confirmPassword) {
-      setErrorMessage('Passwords do not match.');
+    // ── Client-side checks (instant, no server round-trip needed) ────────────
+    if (!formData.name.trim()) {
+      setErrorMessage('Please enter your full name.');
       return;
     }
 
+    const passwordError = validatePassword(formData.password);
+    if (passwordError) {
+      setErrorMessage(passwordError);
+      return;
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      setErrorMessage('Passwords do not match. Please re-enter them.');
+      return;
+    }
+
+    // ── Server request ────────────────────────────────────────────────────────
     setIsSubmitting(true);
 
-    const result = await signup({
-      name: formData.name,
-      email: formData.email,
-      password: formData.password
-    });
+    try {
+      const result = await signup({
+        name: formData.name,
+        email: formData.email,
+        password: formData.password
+      });
 
-    if (!result.ok) {
-      setErrorMessage(result.error);
+      if (!result?.ok) {
+        setErrorMessage(
+          typeof result?.error === 'string'
+            ? result.error
+            : 'Something went wrong. Please try again.'
+        );
+        return;
+      }
+
+      if (result?.requiresVerification) {
+        navigate(`/verify-email?email=${encodeURIComponent(formData.email)}`);
+        return;
+      }
+
+      navigate('/profile');
+    } catch {
+      setErrorMessage('Unable to connect to the server. Please check your connection and try again.');
+    } finally {
       setIsSubmitting(false);
-      return;
     }
-
-    navigate('/profile');
   };
+
+  // Show live strength hints while the user is typing their password
+  const passwordStrengthItems = formData.password
+    ? PASSWORD_RULES.map((rule) => ({ ...rule, passed: rule.test(formData.password) }))
+    : null;
 
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top_right,_rgba(27,44,75,0.12),_transparent_32%),linear-gradient(135deg,_#f7fafc_0%,_#edf4fa_48%,_#e3ecf5_100%)] px-6 py-10 text-slate-900">
@@ -60,7 +111,7 @@ export default function Signup() {
                   className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none transition focus:border-primary focus:bg-white"
                   type="text"
                   value={formData.name}
-                  onChange={(event) => setFormData((current) => ({ ...current, name: event.target.value }))}
+                  onChange={handleChange('name')}
                   placeholder="Alex Johnson"
                   required
                 />
@@ -72,7 +123,7 @@ export default function Signup() {
                   className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none transition focus:border-primary focus:bg-white"
                   type="email"
                   value={formData.email}
-                  onChange={(event) => setFormData((current) => ({ ...current, email: event.target.value }))}
+                  onChange={handleChange('email')}
                   placeholder="alex@example.com"
                   required
                 />
@@ -84,10 +135,23 @@ export default function Signup() {
                   className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none transition focus:border-primary focus:bg-white"
                   type="password"
                   value={formData.password}
-                  onChange={(event) => setFormData((current) => ({ ...current, password: event.target.value }))}
-                  placeholder="Create a password"
+                  onChange={handleChange('password')}
+                  placeholder="Create a strong password"
                   required
                 />
+                {/* Live password strength checklist */}
+                {passwordStrengthItems && (
+                  <ul className="mt-2 space-y-1">
+                    {passwordStrengthItems.map((rule) => (
+                      <li key={rule.label} className={`flex items-center gap-2 text-xs font-medium transition-colors ${rule.passed ? 'text-emerald-600' : 'text-slate-400'}`}>
+                        <span className="material-symbols-outlined text-[14px]">
+                          {rule.passed ? 'check_circle' : 'radio_button_unchecked'}
+                        </span>
+                        {rule.label}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -96,15 +160,16 @@ export default function Signup() {
                   className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none transition focus:border-primary focus:bg-white"
                   type="password"
                   value={formData.confirmPassword}
-                  onChange={(event) => setFormData((current) => ({ ...current, confirmPassword: event.target.value }))}
+                  onChange={handleChange('confirmPassword')}
                   placeholder="Repeat your password"
                   required
                 />
               </div>
 
               {errorMessage ? (
-                <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                  {errorMessage}
+                <div className="flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3">
+                  <span className="material-symbols-outlined text-[18px] text-rose-500 mt-0.5 shrink-0">error</span>
+                  <p className="text-sm text-rose-700 leading-relaxed">{errorMessage}</p>
                 </div>
               ) : null}
 
@@ -113,7 +178,7 @@ export default function Signup() {
                 disabled={isSubmitting}
                 type="submit"
               >
-                {isSubmitting ? 'Creating account...' : 'Create Account'}
+                {isSubmitting ? 'Creating account…' : 'Create Account'}
               </button>
             </form>
 
@@ -155,7 +220,7 @@ export default function Signup() {
             <div className="grid gap-3 text-sm text-white/80">
               <div className="rounded-2xl border border-white/10 bg-black/10 px-4 py-3">Editable account name and contact details</div>
               <div className="rounded-2xl border border-white/10 bg-black/10 px-4 py-3">Protected access to dashboard, labs, and appointments</div>
-              <div className="rounded-2xl border border-white/10 bg-black/10 px-4 py-3">Persistent login stored locally in this browser</div>
+              <div className="rounded-2xl border border-white/10 bg-black/10 px-4 py-3">Persistent login stored securely in this browser</div>
             </div>
           </div>
         </section>

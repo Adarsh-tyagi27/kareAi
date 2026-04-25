@@ -1,0 +1,318 @@
+
+<h2 class="sr-only">CareAI frontend security audit — interactive gap report across authentication, HTML pages, and configuration</h2>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.wrap { padding: 0.5rem 0 1.5rem; }
+.tabs { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+.tab { font-size: 12px; padding: 5px 12px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); color: var(--color-text-secondary); cursor: pointer; }
+.tab.active { background: var(--color-text-primary); color: var(--color-background-primary); border-color: transparent; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1rem; }
+.stat { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 0.65rem 0.85rem; }
+.stat-n { font-size: 20px; font-weight: 500; }
+.stat-l { font-size: 11px; color: var(--color-text-secondary); margin-top: 1px; }
+.section { margin-bottom: 0.75rem; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+.sec-hdr { display: flex; align-items: center; gap: 10px; padding: 0.65rem 1rem; cursor: pointer; background: var(--color-background-secondary); }
+.sec-hdr:hover { background: var(--color-background-tertiary); }
+.badge { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: var(--border-radius-md); white-space: nowrap; }
+.sec-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); flex: 1; }
+.sec-count { font-size: 11px; color: var(--color-text-secondary); }
+.chev { font-size: 10px; color: var(--color-text-tertiary); transition: transform 0.2s; }
+.chev.open { transform: rotate(90deg); }
+.items { display: none; }
+.items.open { display: block; }
+.gap { padding: 0.65rem 1rem; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.gap:last-child { border-bottom: none; }
+.gap-top { display: flex; align-items: flex-start; gap: 8px; }
+.sev { font-size: 10px; font-weight: 500; padding: 1px 7px; border-radius: var(--border-radius-md); white-space: nowrap; flex-shrink: 0; margin-top: 1px; }
+.s-crit { background: #FCEBEB; color: #791F1F; }
+.s-high { background: #FAEEDA; color: #633806; }
+.s-med { background: #E6F1FB; color: #0C447C; }
+.s-info { background: #F1EFE8; color: #444441; }
+.gap-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); flex: 1; }
+.gap-file { font-size: 11px; color: var(--color-text-tertiary); font-family: var(--font-mono); margin: 3px 0 5px 0; }
+.gap-desc { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; }
+.gap-fix { font-size: 11px; color: #085041; background: #E1F5EE; border-radius: var(--border-radius-md); padding: 4px 8px; margin-top: 6px; display: inline-block; }
+</style>
+
+<div class="wrap">
+  <div class="tabs">
+    <div class="tab active" onclick="setTab('all',this)">All gaps</div>
+    <div class="tab" onclick="setTab('critical',this)">Critical</div>
+    <div class="tab" onclick="setTab('high',this)">High</div>
+    <div class="tab" onclick="setTab('auth',this)">Auth</div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-n" style="color:#791F1F" id="s-crit">0</div><div class="stat-l">critical</div></div>
+    <div class="stat"><div class="stat-n" style="color:#633806" id="s-high">0</div><div class="stat-l">high</div></div>
+    <div class="stat"><div class="stat-n" style="color:#0C447C" id="s-med">0</div><div class="stat-l">medium</div></div>
+    <div class="stat"><div class="stat-n" id="s-total">0</div><div class="stat-l">total</div></div>
+  </div>
+  <div id="sections"></div>
+</div>
+
+<script>
+const DATA = [
+  {
+    id: 'auth',
+    label: 'Auth',
+    title: 'Authentication — missing entirely',
+    color: '#FCEBEB', tc: '#791F1F',
+    tags: ['auth'],
+    gaps: [
+      {
+        sev: 'critical', title: 'No login page exists in the project',
+        file: 'src/ (missing)',
+        desc: 'Every page (dashboard, appointments, labs, intake, profile) is accessible directly with no authentication gate. There is no login.html, no /login route, and no auth guard. Any visitor who knows the URL gets full access to PHI.',
+        fix: 'Create a Login page and a ProtectedRoute wrapper in React that checks for a valid session cookie before rendering any page.'
+      },
+      {
+        sev: 'critical', title: 'No signup page or email verification UI',
+        file: 'src/ (missing)',
+        desc: 'The roadmap references VerifyEmail.jsx and signup flows but none of these files exist in what was uploaded. The frontend has no signup, no verification screen, no forgot-password page.',
+        fix: 'Build Signup.jsx, VerifyEmail.jsx, ForgotPassword.jsx and wire them into the router before any public deployment.'
+      },
+      {
+        sev: 'critical', title: 'No auth context — user state is not tracked anywhere',
+        file: 'src/context/AuthContext.jsx (missing)',
+        desc: 'Referenced in the roadmap but not present in the project. Without it, there is no global user state, no login/logout logic, and no way to conditionally render based on auth status.',
+        fix: 'Create AuthContext.jsx with useAuth hook. Store user identity from the session cookie response, not in localStorage.'
+      },
+      {
+        sev: 'critical', title: 'All nav links are href="#" — no routing implemented',
+        file: 'dashboard.html, appointments.html, profile.html, labs.html, intake.html',
+        desc: 'Every sidebar link is a dead "#" anchor. There is no React Router, no navigation between pages, and no way for a logged-in user to move through the app. The pages exist as isolated HTML files with no connection to each other.',
+        fix: 'Convert all HTML files to React components, add react-router-dom (already in package.json), create a Router with ProtectedRoute guards on every authenticated page.'
+      },
+      {
+        sev: 'high', title: 'Profile page shows 2FA as ON but it is purely decorative',
+        file: 'profile.html → Account Security section',
+        desc: 'The "Two-Factor Auth: ON" badge is a hardcoded static span, not connected to any real 2FA state. A user has no way to actually enable, disable, or manage 2FA from this page.',
+        fix: 'Wire the security section to the real 2FA API endpoints from the roadmap. Toggle state should come from the user object, not be hardcoded.'
+      },
+      {
+        sev: 'high', title: 'No logout button or session termination in the app',
+        file: 'dashboard.html → sidebar user widget',
+        desc: 'The sidebar shows a logout icon (material symbol "logout") but it has no click handler, no API call, and no session invalidation. Clicking it does nothing.',
+        fix: 'Add an onClick handler that calls DELETE /api/auth/logout, clears the session cookie, and redirects to /login.'
+      },
+      {
+        sev: 'high', title: '"Change Password" button is non-functional',
+        file: 'profile.html → Account Security section',
+        desc: 'The button exists in the UI but has no form, no API call, and no validation logic. A user cannot actually change their password.',
+        fix: 'Build a ChangePassword modal or page with current-password verification, new password policy validation, and a call to the change-password endpoint.'
+      }
+    ]
+  },
+  {
+    id: 'data',
+    label: 'Data',
+    title: 'Sensitive data exposure in frontend',
+    color: '#FAEEDA', tc: '#633806',
+    tags: [],
+    gaps: [
+      {
+        sev: 'critical', title: 'Patient PII hardcoded in HTML — visible to anyone',
+        file: 'dashboard.html, appointments.html, profile.html',
+        desc: 'Real-looking patient data (names: "Robert Fox", "Jenny Wilson", "Arlene McCoy", allergies: "Penicillin, Peanuts", blood type: "A Positive", policy ID: "BSG-7749221-X", emergency contacts with phone numbers) is hardcoded directly in static HTML. If this were shipped, it would be indexed by search engines and cached forever.',
+        fix: 'All patient data must come from authenticated API calls. Remove every hardcoded name, value, and ID from HTML. Replace with placeholder state that populates after auth.'
+      },
+      {
+        sev: 'high', title: 'Insurance policy ID visible without any auth check',
+        file: 'profile.html → Insurance Information card',
+        desc: '"BSG-7749221-X" policy ID and expiry date are rendered in static HTML. Insurance data is sensitive PHI and must never be in source code.',
+        fix: 'Load from API on authenticated page load only. Mask the policy number until explicitly revealed (show BSG-****-X with a reveal button).'
+      },
+      {
+        sev: 'high', title: 'Profile page AI tip claims AES-256 encryption — this is currently false',
+        file: 'profile.html → AI Privacy Tip widget',
+        desc: 'The UI tells users "Your medical data is encrypted with AES-256. Only you and your authorized physicians can decrypt this information." Per the security audit, encryption at rest is NOT implemented yet (Phase 6 item). This is a false security claim to users.',
+        fix: 'Remove or update this message until field-level encryption is actually implemented. Showing it now is misleading and could create legal liability.'
+      },
+      {
+        sev: 'medium', title: '"Download Data" button has no auth, rate-limit, or audit trail',
+        file: 'profile.html → Profile Header',
+        desc: 'The button exists but is not connected to any endpoint. When implemented, a data export endpoint must require fresh authentication (step-up auth), be rate-limited, and be logged in the audit trail as this is a bulk PHI export.',
+        fix: 'Implement with: step-up password confirmation, rate limit (1 export per 24h), audit log entry, and server-side generation (never expose raw DB records directly).'
+      }
+    ]
+  },
+  {
+    id: 'html',
+    label: 'HTML/CSP',
+    title: 'HTML and CSP security gaps',
+    color: '#E6F1FB', tc: '#0C447C',
+    tags: [],
+    gaps: [
+      {
+        sev: 'critical', title: 'All 5 pages load Tailwind CSS from a public CDN',
+        file: 'dashboard.html, appointments.html, labs.html, intake.html, profile.html',
+        desc: 'Every page uses <script src="https://cdn.tailwindcss.com"> — the live Tailwind CDN. This CDN is not meant for production, can go down, and injects a script into your app with no Subresource Integrity (SRI) hash. If the CDN is compromised, attackers can inject arbitrary JS into your healthcare app.',
+        fix: 'Use the compiled Tailwind CSS from your Vite build (tailwind.config.js is already set up). Remove all CDN script tags. Run: npm run build.'
+      },
+      {
+        sev: 'high', title: 'No Content Security Policy on any page',
+        file: 'All HTML pages',
+        desc: 'No CSP header or meta tag exists on any page. Combined with the CDN script tags, this means any XSS vulnerability could load arbitrary external scripts. For a healthcare app this is a HIPAA-relevant control.',
+        fix: 'Add Helmet CSP on the server (already in Phase 1 prompt). Also add <meta http-equiv="Content-Security-Policy"> as a fallback on any static HTML pages.'
+      },
+      {
+        sev: 'high', title: 'intake.html uses a different primary color (#0dccf2) than the rest of the app',
+        file: 'intake.html → Tailwind config',
+        desc: 'The intake page defines primary as #0dccf2 (cyan), while all other pages use #1b2c4b (navy). This is not just a design inconsistency — it means the intake page is a separate, disconnected component with its own config, not part of the React app, and will not inherit any security context from the router.',
+        fix: 'Convert intake.html to a React component (Intake.jsx) using the shared Tailwind config. The quick-tag chips (Headache, Fever, etc.) need click handlers that append to the textarea.'
+      },
+      {
+        sev: 'medium', title: 'No meta referrer policy on any page',
+        file: 'All HTML pages',
+        desc: 'Without a Referrer-Policy header or meta tag, the browser may leak the full URL of PHI pages to third-party resources (fonts, analytics). The URL itself can contain patient context.',
+        fix: 'Add <meta name="referrer" content="strict-origin-when-cross-origin"> to all pages, or set it via Helmet on the server.'
+      },
+      {
+        sev: 'medium', title: 'Google Fonts loaded via two duplicate link tags per page',
+        file: 'dashboard.html, appointments.html, labs.html, intake.html, profile.html',
+        desc: 'Every page loads Material Symbols Outlined twice with slightly different query strings. This wastes a network request, and loading from Google Fonts sends the user\'s IP to Google on every page load — a GDPR/privacy consideration for a healthcare app.',
+        fix: 'Self-host fonts using fontsource npm packages. Remove all Google Fonts links. Add to Vite build.'
+      }
+    ]
+  },
+  {
+    id: 'labs',
+    label: 'Labs',
+    title: 'Lab report page — specific gaps',
+    color: '#EEEDFE', tc: '#3C3489',
+    tags: [],
+    gaps: [
+      {
+        sev: 'high', title: 'File upload button has no real file input element',
+        file: 'labs.html → Upload Zone',
+        desc: 'The "Select Files" button exists but there is no <input type="file"> element. No drag-and-drop handler exists. Clicking the button does nothing. The progress bar at 78% and the extracted results table are purely static mockup data.',
+        fix: 'Add <input type="file" accept=".pdf,.jpg,.png,.webp"> hidden behind the button. Implement drag-and-drop with dragover/drop events. Connect to POST /api/labs/analyze.'
+      },
+      {
+        sev: 'high', title: '"Confirm & Save Analysis" FAB sends no data anywhere',
+        file: 'labs.html → Floating Action Button',
+        desc: 'The FAB has no click handler, no API call, and no connection to any state. The lab analysis results shown in the table are hardcoded HTML, not real extracted data.',
+        fix: 'The FAB should only appear after a successful API response. On click, call POST /api/labs/save with the analysis result. On success, redirect to lab history.'
+      },
+      {
+        sev: 'medium', title: 'labs.html uses a completely different design system (primary #1b2c4b as navy, not matched to intake)',
+        file: 'labs.html → Tailwind config + sidebar design',
+        desc: 'Labs uses a dark navy primary with a white bg design system, while intake uses the cyan (#0dccf2) healthcare theme. The sidebar designs are also completely different between pages.',
+        fix: 'Consolidate to a single shared Tailwind config. Convert to React components with a shared Layout component containing the sidebar.'
+      }
+    ]
+  },
+  {
+    id: 'config',
+    label: 'Config',
+    title: 'Project config gaps',
+    color: '#F1EFE8', tc: '#444441',
+    tags: [],
+    gaps: [
+      {
+        sev: 'high', title: 'qrcode is a frontend dependency but should only be on the server',
+        file: 'package.json → dependencies',
+        desc: 'qrcode is listed as a frontend runtime dependency. QR code generation for 2FA should happen server-side (the server generates the TOTP provisioning URI and QR image). Having it client-side means the TOTP secret could be exposed in JS bundle analysis.',
+        fix: 'Move QR generation to the server. On the frontend, use an <img> tag pointing to a server endpoint that returns the QR image, or use a lightweight client-side renderer like qrcode.react only to display an otpauthUrl — never the raw secret.'
+      },
+      {
+        sev: 'medium', title: 'leaflet and react-leaflet in dependencies with no visible use',
+        file: 'package.json → dependencies',
+        desc: 'Leaflet (a mapping library) is a dependency but none of the uploaded pages show a map. Unused dependencies increase bundle size and attack surface.',
+        fix: 'Remove if not used. If a map feature is planned, add it back when needed. Run: npm uninstall leaflet react-leaflet'
+      },
+      {
+        sev: 'medium', title: '.gitignore only covers root .env — not server/.env',
+        file: '_gitignore',
+        desc: 'The .gitignore has .env but this only matches files named exactly ".env" in the root. server/.env would also be covered by this pattern in git\'s matching rules — however this should be explicit. The file does NOT explicitly list server/.env or **/.env patterns.',
+        fix: 'Add these lines to .gitignore:\n  server/.env\n  **/.env.local\n  **/.env.production'
+      },
+      {
+        sev: 'info', title: 'vite.config.js has no proxy config for API calls',
+        file: 'vite.config.js',
+        desc: 'There is no server.proxy configured in vite.config.js. In development, API calls to /api/* from the React app will fail with CORS errors unless the frontend and backend run on the same port. This forces developers to either disable CORS entirely or use workarounds.',
+        fix: 'Add to vite.config.js:\n  server: { proxy: { \'/api\': \'http://localhost:3001\' } }'
+      }
+    ]
+  }
+];
+
+let activeTab = 'all';
+
+function sevClass(s) { return s === 'critical' ? 's-crit' : s === 'high' ? 's-high' : s === 'medium' ? 's-med' : 's-info'; }
+function sevLabel(s) { return s === 'critical' ? 'critical' : s === 'high' ? 'high' : s === 'medium' ? 'medium' : 'info'; }
+
+function render() {
+  const wrap = document.getElementById('sections');
+  wrap.innerHTML = '';
+  let totCrit = 0, totHigh = 0, totMed = 0, total = 0;
+
+  DATA.forEach(sec => {
+    const gaps = activeTab === 'all' ? sec.gaps :
+      activeTab === 'auth' ? sec.gaps.filter(g => sec.id === 'auth') :
+      sec.gaps.filter(g => g.sev === activeTab);
+    if (!gaps.length) return;
+
+    const el = document.createElement('div');
+    el.className = 'section';
+
+    const hdr = document.createElement('div');
+    hdr.className = 'sec-hdr';
+    hdr.innerHTML = `<span class="badge" style="background:${sec.color};color:${sec.tc}">${sec.label}</span>
+      <span class="sec-title">${sec.title}</span>
+      <span class="sec-count">${gaps.length} issue${gaps.length > 1 ? 's' : ''}</span>
+      <span class="chev" id="chev-${sec.id}">&#9656;</span>`;
+
+    const body = document.createElement('div');
+    body.className = 'items';
+    body.id = `body-${sec.id}`;
+
+    gaps.forEach(g => {
+      totCrit += g.sev === 'critical' ? 1 : 0;
+      totHigh += g.sev === 'high' ? 1 : 0;
+      totMed += g.sev === 'medium' ? 1 : 0;
+      total++;
+
+      const row = document.createElement('div');
+      row.className = 'gap';
+      row.innerHTML = `<div class="gap-top">
+        <span class="sev ${sevClass(g.sev)}">${sevLabel(g.sev)}</span>
+        <span class="gap-title">${g.title}</span>
+      </div>
+      <div class="gap-file">${g.file}</div>
+      <div class="gap-desc">${g.desc}</div>
+      <div class="gap-fix">Fix: ${g.fix}</div>`;
+      body.appendChild(row);
+    });
+
+    hdr.addEventListener('click', () => {
+      const open = body.classList.toggle('open');
+      document.getElementById(`chev-${sec.id}`).classList.toggle('open', open);
+    });
+
+    el.appendChild(hdr);
+    el.appendChild(body);
+    wrap.appendChild(el);
+  });
+
+  document.getElementById('s-crit').textContent = totCrit;
+  document.getElementById('s-high').textContent = totHigh;
+  document.getElementById('s-med').textContent = totMed;
+  document.getElementById('s-total').textContent = total;
+
+  // open first section by default
+  const firstBody = wrap.querySelector('.items');
+  const firstChev = wrap.querySelector('.chev');
+  if (firstBody) { firstBody.classList.add('open'); if (firstChev) firstChev.classList.add('open'); }
+}
+
+function setTab(tab, el) {
+  activeTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+render();
+</script>

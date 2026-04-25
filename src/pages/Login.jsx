@@ -17,15 +17,29 @@ export default function Login() {
     setErrorMessage('');
     setIsSubmitting(true);
 
-    const result = await login(formData);
+    try {
+      const result = await login(formData);
 
-    if (!result.ok) {
-      setErrorMessage(result.error);
+      if (!result?.ok) {
+        setErrorMessage(
+          typeof result?.error === 'string'
+            ? result.error
+            : 'Something went wrong. Please try again.'
+        );
+        return;
+      }
+
+      if (result.requiresTwoFactor) {
+        navigate('/2fa-challenge', { state: { challengeId: result.challengeId } });
+        return;
+      }
+
+      navigate('/');
+    } catch {
+      setErrorMessage('Unable to connect to the server. Please check your connection and try again.');
+    } finally {
       setIsSubmitting(false);
-      return;
     }
-
-    navigate('/');
   };
 
   return (

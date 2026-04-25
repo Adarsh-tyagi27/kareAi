@@ -9,6 +9,9 @@ import Profile from './pages/Profile';
 import Admin from './pages/Admin';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
+import VerifyEmail from './pages/VerifyEmail';
+import TwoFactorChallenge from './pages/TwoFactorChallenge';
+import SecuritySettings from './pages/SecuritySettings';
 import NearbyFacilities from './pages/NearbyFacilities';
 import Trends from './pages/Trends';
 import SOSButton from './components/SOSButton';
@@ -80,6 +83,14 @@ function App() {
             </GuestOnlyRoute>
           )}
         />
+        <Route
+          path="/verify-email"
+          element={<VerifyEmail />}
+        />
+        <Route
+          path="/2fa-challenge"
+          element={<TwoFactorChallenge />}
+        />
         <Route element={<ProtectedRoutes />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/diagnosis" element={<Intake />} />
@@ -88,6 +99,7 @@ function App() {
           <Route path="/nearby" element={<NearbyFacilities />} />
           <Route path="/trends" element={<Trends />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/settings/security" element={<SecuritySettings />} />
           <Route
             path="/admin"
             element={(

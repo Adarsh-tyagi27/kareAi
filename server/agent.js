@@ -14,24 +14,11 @@
 
 const { scanForRedFlags } = require('./redFlagRules');
 const { retrieveContext, buildContextString } = require('./ragRetriever');
-const fs = require('fs');
-const path = require('path');
 
-// Load API key from .env file or environment
-const getApiKey = () => {
-  let apiKey = process.env.VITE_GEMINI_API_KEY || process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    try {
-      const envPath = path.resolve(__dirname, '../.env');
-      if (fs.existsSync(envPath)) {
-        const envContent = fs.readFileSync(envPath, 'utf8');
-        const match = envContent.match(/VITE_GEMINI_API_KEY=(.*)/);
-        if (match) apiKey = match[1].trim();
-      }
-    } catch (_) {}
-  }
-  return apiKey;
-};
+// API key is loaded from server/.env via dotenv (configured at server startup).
+// Do NOT prefix with VITE_ — that would expose the key in the client bundle.
+const getApiKey = () => process.env.GEMINI_API_KEY || null;
+
 
 // Models tried in order — if primary is overloaded (503), fallback to next
 const GEMINI_MODELS = [
@@ -226,7 +213,7 @@ const runDiagnosis = async (symptoms, tags = [], pastDiagnoses = []) => {
       predicted_disease: isCritical ? escalation.condition : 'Viral Infection (Simulated — No API Key)',
       description: isCritical
         ? `URGENT: ${escalation.action}`
-        : 'This is a simulated backend response. Configure VITE_GEMINI_API_KEY for real AI analysis.',
+        : 'This is a simulated backend response. Configure GEMINI_API_KEY in server/.env for real AI analysis.',
       recommended_medications: [{ name: 'Please consult a physician', dosage: 'N/A', frequency: 'N/A', duration: 'N/A', notes: '' }],
       recommended_medication: 'Please consult a physician.',
       recommended_specialist: isCritical ? escalation.specialist : 'General Medicine',

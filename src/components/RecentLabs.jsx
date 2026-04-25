@@ -65,10 +65,9 @@ export default function RecentLabs({ labs = [] }) {
                 <div className="shrink-0 flex items-center gap-2">
                   <button 
                     onClick={() => {
-                      const tokenStr = window.localStorage.getItem('careai.auth.session');
-                      const parsed = tokenStr ? JSON.parse(tokenStr) : null;
-                      fetch(`/api/labs/${lab._id}/download`, {
-                        headers: { Authorization: parsed?.token ? `Bearer ${parsed.token}` : '' }
+                      const apiBase = `http://${window.location.hostname}:3001`;
+                      fetch(`${apiBase}/api/labs/${lab._id}/download`, {
+                        credentials: 'include', // send HttpOnly session cookie
                       })
                       .then(res => res.blob())
                       .then(blob => {
