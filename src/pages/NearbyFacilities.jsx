@@ -339,7 +339,7 @@ export default function NearbyFacilities() {
               placeholder="Search facilities..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-sm outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+              className="field-input pl-11 h-12"
             />
           </div>
 
@@ -611,8 +611,8 @@ export default function NearbyFacilities() {
 // === Facility Card Component ===
 function FacilityCard({ facility, isSelected, onSelect, onBook }) {
   return (
-    <div className={`glass-card rounded-2xl overflow-hidden shadow-sm transition-all cursor-pointer border-2 ${
-      isSelected ? 'border-primary shadow-primary/20 shadow-lg' : 'border-transparent hover:border-primary/20'
+    <div className={`surface-card overflow-hidden transition-all cursor-pointer border-2 ${
+      isSelected ? 'border-primary ring-4 ring-primary/5 shadow-lg' : 'border-transparent hover:border-primary/20'
     }`}>
       {/* Card Header */}
       <div className="p-4" onClick={onSelect}>
@@ -621,21 +621,22 @@ function FacilityCard({ facility, isSelected, onSelect, onBook }) {
             <span className="material-symbols-outlined text-xl">{facility.type === 'hospital' ? 'local_hospital' : 'medical_services'}</span>
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-bold text-slate-900 dark:text-white text-sm leading-tight truncate">{facility.name}</h4>
-            <p className="text-xs text-slate-500 capitalize mt-0.5">{facility.type}</p>
-            {facility.address && <p className="text-xs text-slate-400 truncate mt-0.5">{facility.address}</p>}
-          </div>
-          <div className="text-right shrink-0">
-            <span className="text-xs font-bold text-primary">{facility.distance < 1 ? `${(facility.distance * 1000).toFixed(0)}m` : `${facility.distance.toFixed(1)}km`}</span>
-            <div className="mt-1">
-              <span className={`material-symbols-outlined text-sm transition-transform duration-300 ${isSelected ? 'rotate-180 text-primary' : 'text-slate-400'}`}>expand_more</span>
+            <h4 className="font-bold text-slate-900 dark:text-white text-[15px] leading-tight truncate">{facility.name}</h4>
+            <div className="flex items-center gap-2 mt-1">
+               <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-md ${facility.type === 'hospital' ? 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400' : 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400'}`}>
+                 {facility.type}
+               </span>
+               <span className="text-xs font-bold text-primary">{facility.distance < 1 ? `${(facility.distance * 1000).toFixed(0)}m` : `${facility.distance.toFixed(1)}km`}</span>
             </div>
+          </div>
+          <div className="shrink-0 pt-1">
+            <span className={`material-symbols-outlined text-sm transition-transform duration-300 ${isSelected ? 'rotate-180 text-primary' : 'text-slate-400'}`}>expand_more</span>
           </div>
         </div>
 
         {facility.phone && (
-          <div className="flex items-center gap-2 mt-3 text-xs text-slate-500">
-            <span className="material-symbols-outlined text-xs">phone</span>
+          <div className="flex items-center gap-2 mt-3 text-xs text-slate-500 font-medium">
+            <span className="material-symbols-outlined text-[14px]">phone</span>
             {facility.phone}
           </div>
         )}
@@ -643,22 +644,21 @@ function FacilityCard({ facility, isSelected, onSelect, onBook }) {
 
       {/* Expanded: Doctor list */}
       {isSelected && facility.doctors && (
-        <div className="border-t border-slate-100 dark:border-slate-800 px-4 pb-4 pt-3 space-y-2">
-          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Doctors at this facility</p>
+        <div className="bg-slate-50/50 dark:bg-slate-900/30 border-t border-slate-100 dark:border-slate-800 px-4 pb-4 pt-3 space-y-2">
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Available Specialists</p>
           {facility.doctors.map((doc, idx) => (
-            <div key={idx} className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-primary/5 transition-colors group">
-              <img src={doc.image} alt={doc.name} className="w-10 h-10 rounded-xl bg-primary/10 shrink-0" />
+            <div key={idx} className="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/50 dark:border-slate-700/50 hover:border-primary/30 transition-all group hover:scale-[1.01]">
+              <img src={doc.image} alt={doc.name} className="w-10 h-10 rounded-xl bg-primary/10 shrink-0 object-cover" />
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-slate-800 dark:text-white truncate">{doc.name}</p>
-                <p className="text-xs text-primary">{doc.speciality}</p>
-                <p className="text-xs text-slate-400">{doc.experience}</p>
+                <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{doc.name}</p>
+                <p className="text-[11px] font-semibold text-primary">{doc.speciality}</p>
               </div>
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   onBook(doc, facility);
                 }}
-                className="shrink-0 px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-xl hover:bg-primary/80 active:scale-95 transition-all shadow-sm shadow-primary/30"
+                className="shrink-0 px-4 py-2 bg-primary text-white text-xs font-bold rounded-lg hover:brightness-110 active:scale-95 transition-all shadow-md shadow-primary/20"
               >
                 Book
               </button>

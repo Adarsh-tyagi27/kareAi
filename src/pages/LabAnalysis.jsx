@@ -84,7 +84,6 @@ export default function LabAnalysis() {
           fileName: selectedFile ? selectedFile.name : 'LabReport.pdf',
           fileMime: selectedFile?.type || 'application/pdf',
           fileData,
-          // Sending the combined object here so history/dashboard can read it
           extractedData: analysisResult
         })
       });
@@ -102,32 +101,45 @@ export default function LabAnalysis() {
   const currentResults = analysisResult?.results || [];
 
   return (
-    <>
-      <div className="flex flex-col gap-2 mb-8">
-        <h1 className="text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight">Report Analysis</h1>
-        <p className="text-slate-500 dark:text-slate-400">Upload and parse your blood work or diagnostic results instantly.</p>
+    <div className="max-w-5xl mx-auto space-y-10">
+      
+      {/* Header */}
+      <div className="flex flex-col gap-2">
+        <p className="section-eyebrow">Diagnostic Intelligence</p>
+        <h1 className="text-4xl font-black text-slate-900 dark:text-white tracking-tight">Report Analysis</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400 font-medium max-w-2xl">
+          Instantly transform complex clinical documents into clear, actionable health insights using advanced biomarker extraction.
+        </p>
       </div>
 
       {/* Upload Zone */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl border-2 border-dashed border-primary/30 dark:border-primary/50 p-12 transition-all hover:border-primary mb-8 relative overflow-hidden">
+      <div className="surface-card border-2 border-dashed border-slate-200 dark:border-slate-800 p-10 sm:p-20 transition-all hover:border-primary/50 group relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-80 h-80 bg-primary/5 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2 pointer-events-none group-hover:bg-primary/10 transition-colors" />
         
         {/* Loading Overlay */}
         {isAnalyzing && (
-          <div className="absolute inset-0 bg-white/85 dark:bg-slate-900/85 backdrop-blur-sm z-10 flex flex-col items-center justify-center">
-            <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4 shadow-lg" />
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white animate-pulse">Our AI is analyzing your report...</h3>
-            <p className="text-sm text-slate-500 mt-1 font-medium">Extracting biomarkers and generating insights</p>
+          <div className="absolute inset-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md z-10 flex flex-col items-center justify-center animate-in fade-in">
+            <div className="relative">
+              <div className="w-20 h-20 border-4 border-primary/20 border-t-primary rounded-full animate-spin shadow-2xl shadow-primary/20" />
+              <div className="absolute inset-0 flex items-center justify-center">
+                 <span className="material-symbols-outlined text-primary text-2xl animate-pulse">psychiatry</span>
+              </div>
+            </div>
+            <h3 className="text-2xl font-black text-slate-900 dark:text-white mt-8 tracking-tight">Processing Biomarkers...</h3>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 font-bold uppercase tracking-widest animate-pulse">Gemini AI is reading your records</p>
           </div>
         )}
 
-        <div className="flex flex-col items-center text-center gap-6">
-          <div className="size-20 flex items-center justify-center rounded-full bg-primary/5 text-primary">
-            <span className="material-symbols-outlined !text-5xl">cloud_upload</span>
+        <div className="flex flex-col items-center text-center gap-8 relative z-10">
+          <div className="w-24 h-24 flex items-center justify-center rounded-[32px] bg-slate-50 dark:bg-slate-800 text-primary shadow-inner border border-slate-100 dark:border-slate-700 group-hover:scale-110 transition-transform duration-500">
+            <span className="material-symbols-outlined !text-5xl">upload_file</span>
           </div>
-          <div className="space-y-2">
-            <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100">Upload Lab Report</h3>
-            <p className="text-slate-500 dark:text-slate-400 max-w-sm">
-              {selectedFile ? `Selected: ${selectedFile.name}` : `Drag and drop your PDF, JPG, or PNG here. Our AI will automatically extract key biomarkers.`}
+          <div className="space-y-3">
+            <h3 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+              {selectedFile ? 'Ready for Analysis' : 'Upload Diagnostic Data'}
+            </h3>
+            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest max-w-xs mx-auto leading-relaxed">
+              {selectedFile ? `File: ${selectedFile.name}` : `PDF, JPEG, or PNG reports supported up to 10MB.`}
             </p>
           </div>
           <input 
@@ -140,62 +152,82 @@ export default function LabAnalysis() {
           <button 
             onClick={() => fileInputRef.current.click()}
             disabled={isAnalyzing}
-            className="bg-primary text-white px-8 py-3 rounded-xl font-bold hover:opacity-90 transition-all flex items-center gap-2 disabled:opacity-50"
+            className="bg-slate-900 dark:bg-primary text-white px-10 py-4 rounded-2xl font-black hover:opacity-90 transition-all flex items-center gap-3 disabled:opacity-50 shadow-2xl shadow-primary/20 group-active:scale-95 text-xs uppercase tracking-widest"
           >
-            <span className="material-symbols-outlined">{selectedFile ? 'change_circle' : 'add'}</span>
-            {selectedFile ? 'Change File' : 'Select Files'}
+            <span className="material-symbols-outlined text-xl">{selectedFile ? 'sync_alt' : 'add_circle'}</span>
+            {selectedFile ? 'Replace Document' : 'Browse Local Files'}
           </button>
         </div>
       </div>
 
       {/* AI Results Rendering */}
       {analysisResult && (
-        <div className="animate-in fade-in slide-in-from-bottom-5 duration-500 space-y-6 mb-24">
+        <div className="animate-in fade-in slide-in-from-bottom-5 duration-500 space-y-8 mb-32">
           
           {/* AI Description Card */}
-          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-slate-800/80 dark:to-slate-800 border border-blue-100 dark:border-slate-700/50 rounded-xl p-6 shadow-sm">
-            <h3 className="text-sm font-bold text-blue-900 dark:text-blue-400 flex items-center gap-2 mb-3 uppercase tracking-wider">
-              <span className="material-symbols-outlined text-[18px]">psychiatry</span>
-              AI Analysis Summary
+          <div className="bg-primary/5 dark:bg-primary/10 border-2 border-primary/10 dark:border-primary/20 rounded-3xl p-8 shadow-sm relative overflow-hidden group">
+            <div className="absolute -top-4 -left-4 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+              <span className="material-symbols-outlined text-8xl">clinical_notes</span>
+            </div>
+            <h3 className="text-[11px] font-black text-primary flex items-center gap-2 mb-4 uppercase tracking-[0.2em] relative z-10">
+              <div className="p-1.5 bg-primary/20 rounded-lg">
+                <span className="material-symbols-outlined text-[18px]">neurology</span>
+              </div>
+              CareAI Interpretation
             </h3>
-            <p className="text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
+            <p className="text-lg font-bold text-slate-800 dark:text-slate-100 leading-relaxed relative z-10">
               {analysisResult.description}
             </p>
           </div>
 
           {/* Extracted Data Table */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
-            <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
-              <h3 className="font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider text-xs">Extracted Results</h3>
-              <div className="flex gap-2">
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400">
-                  {currentResults.filter(r => !r.isAbnormal).length} Normal
+          <div className="surface-card rounded-3xl overflow-hidden shadow-xl border border-slate-200 dark:border-slate-800">
+            <div className="px-8 py-6 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-center bg-slate-50/50 dark:bg-slate-800/30 gap-4">
+              <div>
+                <h3 className="font-black text-slate-900 dark:text-white uppercase tracking-[0.15em] text-[11px]">Structured Biomarkers</h3>
+                <p className="text-xs text-slate-500 font-medium mt-1">Extracted data points from your document</p>
+              </div>
+              <div className="flex gap-3">
+                <span className="inline-flex items-center px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-800/50">
+                  {currentResults.filter(r => !r.isAbnormal).length} Optimal
                 </span>
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-100 text-rose-800 dark:bg-rose-900/30 dark:text-rose-400">
-                  {currentResults.filter(r => r.isAbnormal).length} Abnormal
+                <span className="inline-flex items-center px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-400 border border-rose-100 dark:border-rose-800/50">
+                  {currentResults.filter(r => r.isAbnormal).length} Critical
                 </span>
               </div>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left">
                 <thead>
-                  <tr className="text-xs text-slate-400 dark:text-slate-500 uppercase border-b border-slate-100 dark:border-slate-800">
-                    <th className="px-6 py-4 font-semibold">Test Name</th>
-                    <th className="px-6 py-4 font-semibold">Result</th>
-                    <th className="px-6 py-4 font-semibold">Reference Range</th>
-                    <th className="px-6 py-4 font-semibold">Status</th>
+                  <tr className="text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-widest border-b border-slate-100 dark:border-slate-800">
+                    <th className="px-8 py-5 font-black">Biomarker</th>
+                    <th className="px-8 py-5 font-black">Measured Value</th>
+                    <th className="px-8 py-5 font-black">Clinical Range</th>
+                    <th className="px-8 py-5 font-black">Verdict</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
                   {currentResults.map((test, index) => (
-                    <tr key={index} className={`hover:bg-slate-50 dark:hover:bg-slate-800/30 ${index % 2 !== 0 ? 'bg-slate-50/50 dark:bg-slate-800/10' : ''}`}>
-                      <td className="px-6 py-4 font-medium text-slate-800 dark:text-slate-200">{test.name}</td>
-                      <td className={`px-6 py-4 ${test.isAbnormal ? 'text-rose-600 dark:text-rose-400 font-bold' : 'text-slate-700 dark:text-slate-300'}`}>{test.result}</td>
-                      <td className="px-6 py-4 text-slate-500">{test.range}</td>
-                      <td className="px-6 py-4">
-                        <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${test.isAbnormal ? 'bg-rose-50 text-rose-700 dark:bg-rose-900/20 dark:text-rose-400 border-rose-100 dark:border-rose-800' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800'}`}>
-                          {test.status}
+                    <tr key={index} className={`hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors group`}>
+                      <td className="px-8 py-5">
+                        <div className="flex flex-col">
+                          <span className="font-bold text-slate-900 dark:text-white text-sm">{test.name}</span>
+                          <span className="text-[10px] text-slate-400 font-medium uppercase tracking-tighter">Diagnostic Test</span>
+                        </div>
+                      </td>
+                      <td className="px-8 py-5">
+                        <span className={`text-sm font-black ${test.isAbnormal ? 'text-rose-600 dark:text-rose-400' : 'text-slate-700 dark:text-slate-300'}`}>
+                          {test.result}
                         </span>
+                      </td>
+                      <td className="px-8 py-5">
+                        <span className="text-xs font-bold text-slate-500 font-mono tracking-tight">{test.range}</span>
+                      </td>
+                      <td className="px-8 py-5">
+                        <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border ${test.isAbnormal ? 'bg-rose-50 text-rose-600 border-rose-100 dark:bg-rose-900/20 dark:text-rose-400 dark:border-rose-800/50' : 'bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800/50'}`}>
+                          <div className={`w-1.5 h-1.5 rounded-full ${test.isAbnormal ? 'bg-rose-500 animate-pulse' : 'bg-emerald-500'}`} />
+                          {test.status}
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -206,19 +238,47 @@ export default function LabAnalysis() {
         </div>
       )}
 
-      {/* Floating Action Button */}
+      {/* Sticky Action Footer */}
       {analysisResult && (
-        <div className="fixed bottom-8 right-8 z-50 animate-in fade-in slide-in-from-bottom-8 duration-500">
-          <button 
-            onClick={handleSave}
-            disabled={isSubmitting}
-            className="flex items-center gap-3 bg-primary text-white px-6 py-4 rounded-full shadow-2xl hover:scale-105 transition-all active:scale-95 group disabled:opacity-50"
-          >
-            <span className="font-bold">{isSubmitting ? 'Saving...' : 'Confirm & Save Analysis'}</span>
-            <span className="material-symbols-outlined group-hover:translate-x-1 transition-transform">send</span>
-          </button>
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-[95%] max-w-5xl animate-in slide-in-from-bottom-10 duration-500">
+          <div className="surface-card bg-slate-900/90 dark:bg-white/95 backdrop-blur-xl border border-white/10 dark:border-slate-200 p-5 flex items-center justify-between shadow-2xl rounded-[32px]">
+            <div className="hidden md:flex items-center gap-4 px-4">
+              <div className="p-2 bg-primary rounded-xl text-white">
+                <span className="material-symbols-outlined text-sm">auto_awesome</span>
+              </div>
+              <div>
+                <p className="text-[10px] font-black text-white dark:text-slate-400 uppercase tracking-widest">Analysis Ready</p>
+                <p className="text-xs text-white/60 dark:text-slate-500 font-medium">Verify results before clinical storage.</p>
+              </div>
+            </div>
+            
+            <div className="flex gap-3 w-full md:w-auto">
+              <button 
+                onClick={() => {
+                  setSelectedFile(null);
+                  setAnalysisResult(null);
+                  window.sessionStorage.removeItem('careai_last_lab_result');
+                }}
+                className="flex-1 md:flex-initial px-8 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest text-white dark:text-slate-600 hover:bg-white/10 dark:hover:bg-slate-100 transition-all border border-white/10 dark:border-slate-200"
+              >
+                Discard
+              </button>
+              <button 
+                onClick={handleSave}
+                disabled={isSubmitting}
+                className="flex-1 md:flex-initial flex items-center justify-center gap-3 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-10 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50"
+              >
+                {isSubmitting ? (
+                  <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
+                ) : (
+                  <span className="material-symbols-outlined text-sm">cloud_sync</span>
+                )}
+                {isSubmitting ? 'Syncing...' : 'Confirm & Save'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

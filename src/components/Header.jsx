@@ -1,33 +1,44 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import SOSButton from './SOSButton';
 
 const PAGE_COPY = {
   '/': {
-    title: 'CareAI',
-    subtitle: 'Track appointments, records, and AI-assisted updates in one place.'
+    title: 'Health Dashboard',
+    subtitle: 'Comprehensive overview of your clinical markers and upcoming care milestones.',
   },
   '/diagnosis': {
-    title: 'Diagnosis Intake',
-    subtitle: 'Submit symptoms and continue the guided assessment flow.'
+    title: 'Symptom Analysis',
+    subtitle: 'Intelligent diagnostic intake powered by clinical-grade AI reasoning.',
   },
   '/labs': {
-    title: 'Lab Analysis',
-    subtitle: 'Review uploaded results and extracted observations.'
+    title: 'Lab Intelligence',
+    subtitle: 'Deep-dive analysis of your diagnostic reports and biomarker trends.',
   },
   '/appointments': {
-    title: 'Appointments',
-    subtitle: 'Manage upcoming visits and book new consultations.'
+    title: 'Care Management',
+    subtitle: 'Coordinate with specialists and manage your personalized health schedule.',
+  },
+  '/nearby': {
+    title: 'Care Network',
+    subtitle: 'Discover verified medical facilities and emergency care in your vicinity.',
+  },
+  '/trends': {
+    title: 'Health Analytics',
+    subtitle: 'Longitudinal patterns and predictive signals from your biometric history.',
   },
   '/profile': {
-    title: 'Profile',
-    subtitle: 'Update your account details and health preferences.'
+    title: 'Patient Identity',
+    subtitle: 'Secure management of your clinical profile and insurance credentials.',
+  },
+  '/settings/security': {
+    title: 'Security Center',
+    subtitle: 'Advanced authentication protocols to safeguard your medical data.',
   },
   '/admin': {
-    title: 'Admin Monitor',
-    subtitle: 'Inspect what is currently saved in the database for this account.'
-  }
+    title: 'System Monitor',
+    subtitle: 'Administrative oversight of encrypted data storage and clinical telemetry.',
+  },
 };
 
 export default function Header() {
@@ -43,6 +54,12 @@ export default function Header() {
   const notificationsRef = useRef(null);
 
   const unreadCount = hasSeenNotifications ? 0 : notifications.length;
+  const firstName = currentUser?.name?.trim().split(/\s+/)[0] || 'there';
+  const todayLabel = useMemo(() => new Date().toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  }), []);
 
   const sortedNotifications = useMemo(() => {
     return [...notifications].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -93,7 +110,7 @@ export default function Header() {
 
         return {
           ...appointment,
-          _parsedDate: new Date(dateCandidate)
+          _parsedDate: new Date(dateCandidate),
         };
       })
       .filter((appointment) => !Number.isNaN(appointment._parsedDate.getTime()) && appointment._parsedDate >= new Date())
@@ -108,7 +125,7 @@ export default function Header() {
         description: `${nextAppointment.doctorName || 'Doctor'} on ${nextAppointment.date} at ${nextAppointment.time || 'TBD'}`,
         createdAt: nextAppointment.createdAt || new Date().toISOString(),
         icon: 'event',
-        targetPath: '/appointments'
+        targetPath: '/appointments',
       });
     }
 
@@ -119,7 +136,7 @@ export default function Header() {
         description: 'Your latest symptom intake was stored successfully.',
         createdAt: intakes[0].createdAt,
         icon: 'ecg_heart',
-        targetPath: '/diagnosis'
+        targetPath: '/diagnosis',
       });
     }
 
@@ -133,7 +150,7 @@ export default function Header() {
         targetPath: '/labs',
         actionType: 'download',
         downloadPath: `/api/labs/${labs[0]._id}/download`,
-        fileName: labs[0].fileName || `lab-report-${labs[0]._id}.pdf`
+        fileName: labs[0].fileName || `lab-report-${labs[0]._id}.pdf`,
       });
     }
 
@@ -152,7 +169,7 @@ export default function Header() {
       const [appointmentsResp, intakeResp, labsResp] = await Promise.all([
         apiFetch('/api/appointments?limit=25'),
         apiFetch('/api/intake/history?limit=5'),
-        apiFetch('/api/labs/history?limit=5')
+        apiFetch('/api/labs/history?limit=5'),
       ]);
 
       if (!appointmentsResp.ok || !intakeResp.ok || !labsResp.ok) {
@@ -162,15 +179,15 @@ export default function Header() {
       const [appointments, intakes, labs] = await Promise.all([
         appointmentsResp.json(),
         intakeResp.json(),
-        labsResp.json()
+        labsResp.json(),
       ]);
 
       setNotifications(
         buildNotifications({
           appointments: Array.isArray(appointments) ? appointments : [],
           intakes: Array.isArray(intakes) ? intakes : [],
-          labs: Array.isArray(labs) ? labs : []
-        })
+          labs: Array.isArray(labs) ? labs : [],
+        }),
       );
     } catch (error) {
       setNotificationsError(error.message || 'Unable to load notifications right now.');
@@ -230,101 +247,123 @@ export default function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 px-8 py-5 flex items-center justify-between bg-[#1e293b] border-b border-white/5 shadow-2xl overflow-hidden">
-      {/* Decorative background element to match Hero */}
-      <div className="absolute right-[-10%] top-[-50%] w-[400px] h-[400px] bg-white/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute left-[-5%] bottom-[-20%] w-[200px] h-[200px] bg-primary/10 rounded-full blur-2xl pointer-events-none" />
-
-      <div className="flex items-center gap-4 relative z-10">
-        <button className="lg:hidden p-2 rounded-xl bg-white/5 text-slate-400 hover:bg-white/10 transition-colors">
-          <span className="material-symbols-outlined">menu</span>
-        </button>
-        <div>
-          <h2 className="text-2xl font-black text-white tracking-tight leading-none mb-1">
-            {pageCopy.title}
-          </h2>
-          <p className="text-xs font-bold text-slate-400/80 uppercase tracking-widest">
-            {pageCopy.subtitle}
-          </p>
-        </div>
-      </div>
-      <div className="flex items-center gap-4">
-        <div className="relative hidden md:block">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">search</span>
-          <input 
-            className="bg-slate-800 border-slate-700 text-white placeholder-slate-500 rounded-xl pl-10 pr-4 py-2 text-sm w-64 focus:ring-2 focus:ring-primary/20 focus:bg-slate-700 transition-all" 
-            placeholder="Search records..." 
-            type="text" 
-          />
-        </div>
-        <div className="relative" ref={notificationsRef}>
-          <button
-            type="button"
-            aria-label="Open notifications"
-            onClick={handleNotificationClick}
-            className={`p-2 rounded-xl relative transition-colors ${isNotificationsOpen ? 'bg-primary text-white' : 'bg-slate-800 text-slate-400 hover:text-white'
-              }`}
-          >
-            <span className="material-symbols-outlined">notifications</span>
-            {unreadCount > 0 ? (
-              <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 bg-red-500 text-white rounded-full border-2 border-slate-900 text-[10px] font-bold flex items-center justify-center">
-                {unreadCount > 9 ? '9+' : unreadCount}
-              </span>
-            ) : null}
-          </button>
-
-          {isNotificationsOpen ? (
-            <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-slate-700 bg-slate-800 p-3 shadow-2xl z-20">
-              <div className="flex items-center justify-between px-2 pb-2 border-b border-slate-700">
-                <h4 className="text-sm font-bold text-white">Notifications</h4>
-                <button
-                  type="button"
-                  onClick={loadNotifications}
-                  className="text-xs font-semibold text-primary hover:text-blue-400 transition-colors"
-                >
-                  Refresh
-                </button>
-              </div>
-              <div className="max-h-80 overflow-auto py-2 space-y-2">
-                {isNotificationsLoading ? (
-                  <p className="text-sm text-slate-400 px-2 py-3">Loading notifications...</p>
-                ) : notificationsError ? (
-                  <p className="text-sm text-red-400 px-2 py-3">{notificationsError}</p>
-                ) : sortedNotifications.length === 0 ? (
-                  <p className="text-sm text-slate-400 px-2 py-3">No notifications yet.</p>
-                ) : (
-                  sortedNotifications.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => handleNotificationAction(item)}
-                      className="w-full text-left flex items-start gap-3 rounded-xl px-2 py-2 hover:bg-slate-700 transition-colors"
-                    >
-                      <span className="material-symbols-outlined text-primary text-lg mt-0.5">{item.icon}</span>
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-100">{item.title}</p>
-                        <p className="text-xs text-slate-400">{item.description}</p>
-                        <p className="text-[11px] text-slate-500 mt-1">{formatRelativeTime(item.createdAt)}</p>
-                      </div>
-                    </button>
-                  ))
-                )}
-              </div>
+    <header className="shell-panel sticky top-4 z-40 rounded-[28px] px-6 py-4 border-slate-50 dark:border-slate-800 shadow-sm bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+        <div className="min-w-0 flex-1">
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">System Monitoring • {todayLabel}</p>
+          <div className="mt-1 flex flex-col gap-1 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-col">
+              <h1 className="font-black text-2xl tracking-tight text-slate-900 dark:text-white leading-none">
+                {pageCopy.title}
+              </h1>
             </div>
-          ) : null}
+          </div>
         </div>
-        <SOSButton />
-        <button
-          onClick={() => navigate('/profile')}
-          className="hidden sm:flex items-center gap-3 rounded-2xl border border-slate-700 bg-slate-800/50 px-3 py-2 hover:bg-slate-800 transition-all border-dashed"
-        >
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-white shadow-lg shadow-primary/20">
-            {currentUser?.avatarInitials}
+
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative min-w-0 flex-1 sm:w-64 sm:flex-initial group">
+            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[18px] group-focus-within:text-primary transition-colors">search</span>
+            <input
+              className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-full py-2.5 pl-10 pr-4 text-xs font-bold focus:outline-none focus:border-primary focus:bg-white dark:focus:bg-slate-900 transition-all shadow-sm"
+              placeholder="Search health records..."
+              type="text"
+            />
           </div>
-          <div className="min-w-0 text-left">
-            <p className="truncate text-sm font-bold text-white">{currentUser?.name}</p>
+
+          <div className="flex items-center gap-3">
+             {location.pathname !== '/' && (
+              <button
+                type="button"
+                onClick={() => navigate('/')}
+                className="w-10 h-10 flex items-center justify-center bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-primary rounded-full transition-all border border-slate-100 dark:border-slate-700"
+                title="Return to Dashboard"
+              >
+                <span className="material-symbols-outlined text-lg">grid_view</span>
+              </button>
+            )}
+
+            <div className="relative" ref={notificationsRef}>
+              <button
+                type="button"
+                aria-label="Open notifications"
+                onClick={handleNotificationClick}
+                className={`relative flex h-10 w-10 items-center justify-center rounded-full border transition-all ${
+                  isNotificationsOpen
+                    ? 'border-primary bg-primary text-white shadow-md'
+                    : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[20px]">notifications</span>
+                {unreadCount > 0 ? (
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-black text-white ring-2 ring-white dark:ring-slate-900">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                ) : null}
+              </button>
+
+              {isNotificationsOpen ? (
+                <div className="surface-card absolute right-0 mt-4 w-80 p-3 z-50 animate-in fade-in zoom-in-95 duration-200 border-slate-100 dark:border-slate-800 shadow-xl">
+                  <div className="flex items-center justify-between border-b border-slate-50 dark:border-slate-800/50 px-3 pb-3 mb-2">
+                    <h4 className="font-black text-[10px] uppercase tracking-widest text-slate-900 dark:text-white">Recent Activity</h4>
+                    <button
+                      type="button"
+                      onClick={loadNotifications}
+                      className="text-[9px] font-black uppercase tracking-widest text-primary hover:underline"
+                    >
+                      Refresh
+                    </button>
+                  </div>
+                  <div className="max-h-80 space-y-1.5 overflow-auto scrollbar-hide py-1">
+                    {isNotificationsLoading ? (
+                      <div className="flex items-center justify-center py-6">
+                         <div className="w-4 h-4 border-2 border-primary/20 border-t-primary rounded-full animate-spin"></div>
+                      </div>
+                    ) : notificationsError ? (
+                      <p className="px-3 py-4 text-[10px] font-bold text-rose-500 uppercase tracking-tight">{notificationsError}</p>
+                    ) : sortedNotifications.length === 0 ? (
+                      <div className="px-3 py-6 text-center">
+                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">No alerts found</p>
+                      </div>
+                    ) : (
+                      sortedNotifications.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => handleNotificationAction(item)}
+                          className="w-full p-3.5 text-left transition-all bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-transparent hover:border-primary/20 hover:bg-white dark:hover:bg-slate-800"
+                        >
+                          <div className="flex items-start gap-3.5">
+                            <div className="w-8 h-8 shrink-0 bg-white dark:bg-slate-700 rounded-lg flex items-center justify-center shadow-sm text-primary">
+                               <span className="material-symbols-outlined text-base">{item.icon}</span>
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-xs font-black text-slate-900 dark:text-white tracking-tight">{item.title}</p>
+                              <p className="text-[10px] leading-relaxed text-slate-500 dark:text-slate-400 font-medium mt-0.5 line-clamp-2">{item.description}</p>
+                              <p className="mt-1.5 text-[8px] font-black text-slate-400 uppercase tracking-widest">{formatRelativeTime(item.createdAt)}</p>
+                            </div>
+                          </div>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+
+            <button
+              onClick={() => navigate('/profile')}
+              className="flex items-center gap-2.5 pl-1.5 pr-3.5 py-1.5 bg-slate-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-700 rounded-full border border-slate-100 dark:border-slate-700 transition-all group"
+            >
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-[10px] font-black text-white shadow-md shadow-primary/10 transition-transform group-hover:scale-105">
+                {currentUser?.avatarInitials || 'CA'}
+              </div>
+              <div className="hidden text-left lg:block">
+                <p className="text-[11px] font-black text-slate-900 dark:text-white leading-none">{currentUser?.name || 'CareAI User'}</p>
+                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Patient</p>
+              </div>
+            </button>
           </div>
-        </button>
+        </div>
       </div>
     </header>
   );

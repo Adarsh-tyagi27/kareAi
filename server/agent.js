@@ -283,4 +283,4 @@ IMPORTANT RULES:
   };
 };
 
-module.exports = { runDiagnosis };
+module.exports = { runDiagnosis, GEMINI_MODELS };

@@ -12,7 +12,15 @@ const nodemailer = require('nodemailer');
 const crypto = require('crypto');
 const speakeasy = require('speakeasy');
 const QRCode = require('qrcode');
-const { runDiagnosis } = require('./agent');
+const { runDiagnosis, GEMINI_MODELS } = require('./agent');
+const { createIntakeRouter } = require('./routes/intake');
+const { createAppointmentsRouter } = require('./routes/appointments');
+const { createHealthRouter } = require('./routes/health');
+const { createUsersRouter } = require('./routes/users');
+const { createAccountRouter } = require('./routes/account');
+const { createAppRouter } = require('./routes/app');
+const { createAdminRouter } = require('./routes/admin');
+const { updateUserSchema } = require('./validation/schemas');
 const {
   connectDB, createUser, updateUser, getUserByEmail, getUserById,
   verifyUserLogin, createSession, getUserBySessionToken,
@@ -249,7 +257,7 @@ const appointmentSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD'),
   time: z.string().optional(),
   reason: z.string().min(3).max(500),
-  status: z.enum(['Pending', 'Confirmed', 'Cancelled']).optional(),
+  status: z.enum(['Pending', 'Scheduled', 'Confirmed', 'Cancelled']).optional(),
 });
 
 const profileSchema = z.object({
@@ -567,30 +575,13 @@ app.delete('/api/auth/sessions/all', requireAuth, async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-app.delete('/api/account/delete', requireAuth, async (req, res, next) => {
-  const { password } = req.body;
-  if (!password) return res.status(400).json({ error: 'Password is required to delete your account.' });
-  try {
-    const user = await getUserByEmail(req.user.email);
-    const bcrypt = require('bcryptjs');
-    const valid = await bcrypt.compare(password, user.password || '');
-    if (!valid) return res.status(401).json({ error: 'Incorrect password.' });
-    await createAuditLog({ userId: req.user.id, action: 'ACCOUNT_DELETED', resource: `users:${req.user.id}`, ip: req.ip, userAgent: req.headers['user-agent'] });
-    await deleteUser(req.user.id);
-    res.clearCookie('careai_session');
-    res.json({ message: 'Account permanently deleted.' });
-  } catch (err) { next(err); }
-});
-
-app.get('/api/account/export', requireAuth, async (req, res, next) => {
-  try {
-    const data = await exportUserData(req.user.id);
-    await createAuditLog({ userId: req.user.id, action: 'DATA_EXPORT', resource: `users:${req.user.id}`, ip: req.ip, userAgent: req.headers['user-agent'] });
-    res.setHeader('Content-Disposition', 'attachment; filename="careai-data-export.json"');
-    res.setHeader('Content-Type', 'application/json');
-    res.json(data);
-  } catch (err) { next(err); }
-});
+app.use('/api/account', createAccountRouter({
+  requireAuth,
+  getUserByEmail,
+  deleteUser,
+  exportUserData,
+  createAuditLog,
+}));
 
 // Session verification endpoint — lets the frontend check if the cookie session
 // is still valid on page load without needing to store a token in localStorage.
@@ -598,68 +589,28 @@ app.get('/api/auth/me', requireAuth, (req, res) => {
   res.json({ user: req.user });
 });
 
-// ─── Routes: User ─────────────────────────────────────────────────────────────
-const updateUserSchema = z.object({
-  name: z.string().min(1).max(100).optional(),
-  email: z.string().email().max(255).optional(),
-  phone: z.string().max(30).optional(),
-  emergencyContact: z.string().max(200).optional(),
-  address: z.string().max(300).optional(),
-});
+app.use('/api/health', createHealthRouter({
+  getProfile,
+  listIntakeRecords,
+  runDiagnosis,
+  geminiModels: GEMINI_MODELS,
+}));
 
-app.put('/api/users/me', requireAuth, async (req, res, next) => {
-  const result = updateUserSchema.safeParse(req.body);
-  if (!result.success) return res.status(400).json({ error: result.error.issues[0].message });
-  try {
-    const user = await updateUser(req.user.id, result.data || {});
-    if (!user) return res.status(404).json({ error: 'User not found.' });
-    await createAuditLog({ userId: req.user.id, action: 'PROFILE_UPDATE', resource: `users:${req.user.id}`, ip: req.ip, userAgent: req.headers['user-agent'] });
-    res.json(user);
-  } catch (error) {
-    if (String(error.message).includes('UNIQUE')) return res.status(409).json({ error: 'That email is already in use.' });
-    return next(error);
-  }
-});
+// ─── Routes: User ─────────────────────────────────────────────────────────────
+app.use('/api/users', createUsersRouter({
+  requireAuth,
+  updateUserSchema,
+  updateUser,
+  createAuditLog,
+}));
 
 // ─── Routes: Intake ───────────────────────────────────────────────────────────
-app.post('/api/intake', requireAuth, async (req, res, next) => {
-  const { symptoms, tags } = req.body;
-  const userId = req.user.id;
-  if (!symptoms || typeof symptoms !== 'string' || symptoms.trim().length < 3) {
-    return res.status(400).json({ error: 'A symptoms description (min 3 chars) is required.' });
-  }
-  try {
-    const pastDiagnoses = await listIntakeRecords(userId, 5, 0);
-    const { aiResult, escalation, ragSources, followUp } = await runDiagnosis(
-      symptoms,
-      Array.isArray(tags) ? tags : [],
-      pastDiagnoses
-    );
-    const newRecord = await createIntakeRecord({ userId, symptoms, tags, aiResult });
-    res.json({
-      id: newRecord.id,
-      message: 'Intake record created successfully',
-      aiResult,
-      escalation,
-      ragSources,
-      followUp,
-    });
-  } catch (error) {
-    console.error('[Server] /api/intake error:', error);
-    return next(error);
-  }
-});
-
-app.get('/api/intake/history', requireAuth, async (req, res, next) => {
-  const userId = req.user.id;
-  const { limit, offset } = parsePagination(req, 20);
-  try {
-    const records = await listIntakeRecords(userId, limit, offset);
-    res.json(records);
-  } catch (error) {
-    return next(error);
-  }
-});
+app.use('/api/intake', createIntakeRouter({
+  requireAuth,
+  listIntakeRecords,
+  createIntakeRecord,
+  runDiagnosis,
+}));
 
 // ─── Routes: Labs ─────────────────────────────────────────────────────────────
 const ALLOWED_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
@@ -744,6 +695,34 @@ app.post('/api/labs/analyze', requireAuth, async (req, res, next) => {
   }
 });
 
+
+app.get('/api/labs/debug-gemini', requireAuth, async (req, res, next) => {
+  try {
+    const { GoogleGenAI } = require('@google/genai');
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    
+    // Quick connection test
+    const testResp = await ai.models.generateContent({
+      model: 'gemini-2.5-flash',
+      contents: 'Ping'
+    });
+    
+    res.json({
+      status: 'ok',
+      message: 'Gemini is running fine!',
+      apiKeyLength: process.env.GEMINI_API_KEY ? process.env.GEMINI_API_KEY.length : 0,
+      testResponse: testResp.text
+    });
+  } catch (error) {
+    res.status(500).json({
+      status: 'error',
+      message: 'Gemini fetching failed',
+      details: String(error),
+      code: error.status || error.code || 'UNKNOWN'
+    });
+  }
+});
+
 app.post('/api/labs', requireAuth, async (req, res, next) => {
   const { fileName, extractedData, fileMime, fileData } = req.body;
   const userId = req.user.id;
@@ -800,94 +779,33 @@ app.get('/api/labs/:id/download', requireAuth, async (req, res, next) => {
 });
 
 // ─── Routes: Dashboard ────────────────────────────────────────────────────────
-app.get('/api/dashboard', requireAuth, async (req, res, next) => {
-  const userId = req.user.id;
-  try {
-    const [intakes, labs, profile] = await Promise.all([
-      listIntakeRecords(userId, 5),
-      listLabResults(userId, 5),
-      getProfile(userId),
-    ]);
-    res.json({
-      recentIntakes: intakes,
-      recentLabs: labs,
-      profile: profile || {},
-      healthScore: Math.min(100, Math.max(60, 95 - (intakes.length * 2))),
-    });
-  } catch (error) {
-    return next(error);
-  }
-});
+app.use('/api', createAppRouter({
+  requireAuth,
+  profileSchema,
+  listIntakeRecords,
+  listLabResults,
+  getProfile,
+  upsertProfile,
+}));
 
 // ─── Routes: Profile ──────────────────────────────────────────────────────────
-app.get('/api/profile', requireAuth, async (req, res, next) => {
-  try {
-    const profile = await getProfile(req.user.id);
-    res.json(profile || {});
-  } catch (error) {
-    return next(error);
-  }
-});
-
-app.post('/api/profile', requireAuth, async (req, res, next) => {
-  const result = profileSchema.safeParse(req.body);
-  if (!result.success) {
-    return res.status(400).json({ error: result.error.issues[0].message });
-  }
-  try {
-    await upsertProfile({ userId: req.user.id, ...result.data });
-    res.json({ message: 'Profile updated successfully' });
-  } catch (error) {
-    return next(error);
-  }
-});
 
 // ─── Routes: Appointments ─────────────────────────────────────────────────────
-app.get('/api/appointments', requireAuth, async (req, res, next) => {
-  const { limit, offset } = parsePagination(req, 100);
-  try {
-    const appointments = await listAppointments(req.user.id, limit, offset);
-    res.json(appointments);
-  } catch (error) {
-    return next(error);
-  }
-});
-
-app.post('/api/appointments', requireAuth, async (req, res, next) => {
-  const result = appointmentSchema.safeParse(req.body);
-  if (!result.success) {
-    return res.status(400).json({ error: result.error.issues[0].message });
-  }
-  try {
-    const newAppointment = await createAppointmentRecord({
-      userId: req.user.id,
-      ...result.data,
-    });
-    res.json({ id: newAppointment._id, message: 'Appointment saved successfully' });
-  } catch (error) {
-    return next(error);
-  }
-});
+app.use('/api/appointments', createAppointmentsRouter({
+  requireAuth,
+  appointmentSchema,
+  listAppointments,
+  createAppointmentRecord,
+}));
 
 // ─── Routes: Admin ────────────────────────────────────────────────────────────
-app.get('/api/admin/summary', requireAuth, requireAdmin, async (req, res, next) => {
-  try {
-    const stats = await getAllUsersSummary();
-    await createAuditLog({ userId: req.user.id, action: 'ADMIN_SUMMARY_VIEW', resource: 'admin', ip: req.ip, userAgent: req.headers['user-agent'] });
-    res.json(stats);
-  } catch (error) { return next(error); }
-});
-
-app.get('/api/admin/audit-logs', requireAuth, requireAdmin, async (req, res, next) => {
-  try {
-    const result = await getAuditLogs({
-      page: req.query.page, limit: req.query.limit,
-      userId: req.query.userId, action: req.query.action,
-      from: req.query.from, to: req.query.to,
-    });
-    res.json(result);
-  } catch (err) { next(err); }
-});
+app.use('/api/admin', createAdminRouter({
+  requireAuth,
+  requireAdmin,
+  getAllUsersSummary,
+  getAuditLogs,
+  createAuditLog,
+}));
 
 // ─── Centralized error handler ────────────────────────────────────────────────
 // Must be defined AFTER all routes. Catches any error passed via next(error).

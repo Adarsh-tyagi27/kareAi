@@ -16,7 +16,7 @@ const formatAppointmentDateLabel = (dateValue) => {
 
   return parsedDate.toLocaleDateString('en-US', {
     month: 'short',
-    day: 'numeric'
+    day: 'numeric',
   });
 };
 
@@ -26,25 +26,64 @@ export default function Hero({ nextAppointment }) {
   const firstName = currentUser?.name?.trim().split(/\s+/)[0] || 'there';
   const appointmentMessage = nextAppointment
     ? `Your next appointment is with ${nextAppointment.doctorName || 'your doctor'} on ${formatAppointmentDateLabel(nextAppointment.date)} at ${nextAppointment.time || 'TBD'}.`
-    : 'No upcoming appointments right now. Book one to stay on top of your health.';
+    : 'No upcoming appointments are scheduled yet. Book one now to stay ahead of your care plan.';
 
   return (
-    <section className="relative overflow-hidden rounded-3xl p-8 lg:p-12 text-white bg-gradient-to-br from-primary via-[#2d436b] to-[#1b2c4b]">
-      <div className="absolute top-0 right-0 w-1/3 h-full opacity-10 pointer-events-none">
-        <svg className="w-full h-full scale-150" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-          <path d="M44.7,-76.4C58.1,-69.2,69.2,-58.1,77.3,-44.7C85.4,-31.3,90.5,-15.7,89.5,-0.6C88.4,14.5,81.3,28.9,71.8,41.2C62.3,53.5,50.4,63.6,37.1,70.9C23.8,78.2,9,82.8,-5.5,83.8C-20,84.7,-34.2,82.1,-46.9,74.5C-59.6,66.9,-70.7,54.4,-77.8,40.3C-84.9,26.2,-87.9,10.6,-86.3,-4.5C-84.7,-19.6,-78.4,-34.2,-68.8,-46.2C-59.2,-58.2,-46.2,-67.6,-32.8,-74.8C-19.4,-82.1,-5.7,-87.2,9.3,-88.8C24.3,-90.4,31.3,-83.6,44.7,-76.4Z" fill="#FFFFFF" transform="translate(100 100)"></path>
-        </svg>
-      </div>
-      <div className="relative z-10 max-w-2xl">
-        <h1 className="text-4xl lg:text-5xl font-black tracking-tight mb-4">Good morning, {firstName}</h1>
-        <p className="text-lg text-[#b8c9e6] opacity-90 mb-8">{appointmentMessage}</p>
-        <button 
-          onClick={() => navigate('/diagnosis')}
-          className="bg-white text-primary px-8 py-4 rounded-2xl font-bold flex items-center gap-3 glow-button hover:bg-slate-50 transition-all active:scale-95"
-        >
-          <span className="material-symbols-outlined font-black">add_circle</span>
-          Start New Diagnosis
-        </button>
+    <section className="surface-card relative overflow-hidden px-6 py-8 sm:px-10 sm:py-12 border-slate-50 dark:border-slate-800 shadow-sm">
+      <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+      
+      <div className="relative z-10 grid gap-10 lg:grid-cols-[1.6fr_1fr] lg:items-center">
+        <div className="max-w-2xl">
+          <p className="text-[10px] font-black uppercase tracking-[0.25em] text-primary">Daily Overview</p>
+          <h1 className="mt-4 font-black text-3xl tracking-tight text-slate-900 dark:text-white sm:text-4xl leading-tight">
+            Good to see you, <span className="text-primary">{firstName}</span>.
+          </h1>
+          <p className="mt-4 text-sm font-medium leading-relaxed text-slate-500 max-w-lg">
+            {appointmentMessage}
+          </p>
+
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <button
+              onClick={() => navigate('/diagnosis')}
+              className="primary-button px-8 py-3.5 rounded-2xl shadow-xl shadow-primary/20"
+            >
+              <span className="material-symbols-outlined text-[18px]">add_circle</span>
+              Start Intake
+            </button>
+            <button
+              onClick={() => navigate('/appointments')}
+              className="secondary-button px-8 py-3.5 rounded-2xl border-slate-100 dark:border-slate-800"
+            >
+              <span className="material-symbols-outlined text-[18px]">calendar_month</span>
+              Schedule Visit
+            </button>
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+          <div className="bg-slate-50/50 dark:bg-slate-800/30 p-6 rounded-3xl border border-slate-100 dark:border-slate-800 transition-all hover:bg-white dark:hover:bg-slate-800 hover:shadow-sm group">
+            <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 group-hover:text-primary transition-colors">Immediate Task</p>
+            <p className="mt-3 font-black text-lg text-slate-900 dark:text-white tracking-tight">
+              {nextAppointment ? 'Preparation ready' : 'Maintain momentum'}
+            </p>
+            <p className="mt-1.5 text-xs font-medium leading-relaxed text-slate-500">
+              {nextAppointment
+                ? 'Review your medical history before the upcoming consultation.'
+                : 'Schedule a diagnostic session to update your health profile.'}
+            </p>
+          </div>
+
+          <div className="bg-slate-50/50 dark:bg-slate-800/30 p-6 rounded-3xl border border-slate-100 dark:border-slate-800 transition-all hover:bg-white dark:hover:bg-slate-800 hover:shadow-sm group">
+            <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 group-hover:text-primary transition-colors">Workspace Status</p>
+            <div className="mt-3 flex items-center gap-3">
+              <span className="font-black text-lg text-slate-900 dark:text-white tracking-tight">Cloud Secure</span>
+              <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
+            </div>
+            <p className="mt-1.5 text-xs font-medium leading-relaxed text-slate-500">
+              Your telemetry is encrypted and synchronized across clinical nodes.
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   );

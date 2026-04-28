@@ -162,315 +162,281 @@ export default function Profile() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto p-8">
-      <section className="mb-10">
-        <div className="flex flex-col md:flex-row gap-8 items-start md:items-center">
-          <div className="relative">
-            <div className="flex h-32 w-32 items-center justify-center rounded-full border-4 border-white bg-primary text-4xl font-black text-white shadow-xl dark:border-slate-800">
+    <div className="max-w-6xl mx-auto p-4 lg:p-6 space-y-8">
+      
+      {/* Profile Header */}
+      <section className="surface-card p-6 sm:p-10 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl translate-x-1/3 -translate-y-1/3 pointer-events-none" />
+        <div className="flex flex-col md:flex-row gap-8 items-start md:items-center relative z-10">
+          <div className="relative group">
+            <div className="flex h-28 w-28 items-center justify-center rounded-3xl bg-primary text-4xl font-black text-white shadow-2xl shadow-primary/20 transform group-hover:scale-105 transition-transform duration-300">
               {currentUser?.avatarInitials}
             </div>
-            <button className="absolute bottom-0 right-0 p-2 bg-primary text-white rounded-full shadow-lg border-2 border-white dark:border-slate-900">
-              <span className="material-symbols-outlined text-sm">photo_camera</span>
+            <button className="absolute -bottom-2 -right-2 p-2.5 bg-white dark:bg-slate-800 text-primary rounded-xl shadow-xl border-2 border-slate-50 dark:border-slate-900 hover:scale-110 transition-transform">
+              <span className="material-symbols-outlined text-sm font-bold">photo_camera</span>
             </button>
           </div>
-          <div className="flex-1">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          
+          <div className="flex-1 min-w-0">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div>
-                <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">{currentUser?.name}</h1>
-                <p className="mt-2 text-slate-500 dark:text-slate-400">{currentUser?.email}</p>
-                <p className="text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-2">{membershipLine}</p>
+                <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">{currentUser?.name}</h1>
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 font-medium">{currentUser?.email}</p>
+                <div className="flex items-center gap-3 mt-3">
+                   <span className="px-2.5 py-1 rounded-lg bg-primary/10 text-primary text-[10px] font-black uppercase tracking-widest">{currentUser?.role || 'Patient'}</span>
+                   <p className="text-[11px] text-slate-400 font-bold flex items-center gap-2">{membershipLine}</p>
+                </div>
               </div>
-              <div className="flex gap-2">
-                <button onClick={handleEditToggle} className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-sm font-semibold transition-colors" type="button">
+              
+              <div className="flex gap-3">
+                <button 
+                  onClick={handleEditToggle} 
+                  className={`px-6 py-2.5 rounded-xl text-xs font-black transition-all shadow-sm ${isEditing ? 'bg-rose-50 text-rose-600 hover:bg-rose-100' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'}`}
+                >
                   {isEditing ? 'Cancel Edit' : 'Edit Profile'}
                 </button>
-                <button onClick={handleDownloadData} className="px-4 py-2 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-sm font-semibold transition-colors" type="button">
-                  Download Data
+                <button 
+                  onClick={handleDownloadData} 
+                  className="px-6 py-2.5 border-2 border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-xs font-black transition-all text-slate-600 dark:text-slate-400"
+                >
+                  Download Info
                 </button>
               </div>
             </div>
-            <div className="flex gap-6 mt-6 overflow-x-auto pb-2">
-              <a className="text-sm font-bold border-b-2 border-primary pb-2 text-primary dark:text-slate-100" href="#">Personal Details</a>
-              <a className="text-sm font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 pb-2" href="#">Medical Records</a>
-              <a className="text-sm font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 pb-2" href="#">Insurance & Billing</a>
-              <a className="text-sm font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 pb-2" href="#">Privacy & Security</a>
+            
+            <div className="flex gap-8 mt-10 overflow-x-auto pb-1 scrollbar-hide">
+              <button className="text-xs font-black border-b-4 border-primary pb-3 text-primary uppercase tracking-[0.15em] shrink-0">Personal</button>
+              <button className="text-xs font-bold text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 pb-3 uppercase tracking-[0.15em] shrink-0 transition-colors">Medical History</button>
+              <button className="text-xs font-bold text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 pb-3 uppercase tracking-[0.15em] shrink-0 transition-colors">Insurance</button>
+              <button className="text-xs font-bold text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 pb-3 uppercase tracking-[0.15em] shrink-0 transition-colors">Security</button>
             </div>
           </div>
         </div>
       </section>
-      {errorMessage ? (
-        <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
-          {errorMessage}
+
+      {/* Alerts */}
+      {errorMessage && (
+        <div className="rounded-2xl border-2 border-amber-200/50 bg-amber-50/50 dark:bg-amber-900/10 px-5 py-4 text-sm text-amber-700 dark:text-amber-300 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
+          <span className="material-symbols-outlined text-lg">warning</span>
+          <span className="font-medium">{errorMessage}</span>
         </div>
-      ) : null}
-      {statusMessage ? (
-        <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-          {statusMessage}
+      )}
+      {statusMessage && (
+        <div className="rounded-2xl border-2 border-emerald-200/50 bg-emerald-50/50 dark:bg-emerald-900/10 px-5 py-4 text-sm text-emerald-700 dark:text-emerald-300 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
+          <span className="material-symbols-outlined text-lg">check_circle</span>
+          <span className="font-medium">{statusMessage}</span>
         </div>
-      ) : null}
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Left Column */}
         <div className="lg:col-span-2 space-y-8">
-          <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-bold flex items-center gap-2 text-slate-900 dark:text-slate-100">
-                <span className="material-symbols-outlined text-primary">badge</span>
-                Account Overview
+          
+          {/* Account Overview */}
+          <div className="surface-card p-6 sm:p-10 relative group">
+            <div className="flex justify-between items-center mb-8">
+              <h3 className="text-xl font-bold flex items-center gap-3 text-slate-900 dark:text-white">
+                <div className="p-2 bg-primary/10 rounded-lg">
+                  <span className="material-symbols-outlined text-primary text-2xl">fingerprint</span>
+                </div>
+                Identity Details
               </h3>
-              {isEditing ? (
-                <button onClick={handleSave} className="px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded-lg text-sm font-semibold transition-colors disabled:opacity-60" disabled={isSaving} type="button">
-                  {isSaving ? 'Saving...' : 'Save Profile'}
+              {isEditing && (
+                <button 
+                  onClick={handleSave} 
+                  disabled={isSaving}
+                  className="px-6 py-2.5 bg-primary text-white hover:bg-primary-strong rounded-xl text-xs font-black transition-all shadow-xl shadow-primary/20 disabled:opacity-50 flex items-center gap-2"
+                >
+                  {isSaving && <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin"></div>}
+                  Save Changes
                 </button>
-              ) : null}
+              )}
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               {[
-                ['Full Name', 'name', 'text'],
-                ['Email', 'email', 'email'],
-                ['Phone', 'phone', 'tel'],
-                ['Emergency Contact', 'emergencyContact', 'text'],
-                ['Address', 'address', 'text']
-              ].map(([label, field, type]) => (
-                <div key={field} className="rounded-xl border border-slate-100 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800">
-                  <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p>
+                { label: 'Full Name', field: 'name', type: 'text', icon: 'person' },
+                { label: 'Email Address', field: 'email', type: 'email', icon: 'alternate_email' },
+                { label: 'Contact Number', field: 'phone', type: 'tel', icon: 'call' },
+                { label: 'Emergency Contact', field: 'emergencyContact', type: 'text', icon: 'contact_emergency' },
+                { label: 'Residential Address', field: 'address', type: 'text', icon: 'location_on', full: true }
+              ].map((item) => (
+                <div key={item.field} className={`p-5 rounded-2xl border border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/40 transition-all hover:bg-white dark:hover:bg-slate-800 hover:shadow-sm ${item.full ? 'sm:col-span-2' : ''}`}>
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="material-symbols-outlined text-[16px] text-slate-400">{item.icon}</span>
+                    <p className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-400">{item.label}</p>
+                  </div>
                   {isEditing ? (
                     <input
-                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-primary dark:border-slate-700 dark:bg-slate-900"
-                      type={type}
-                      value={accountForm[field]}
-                      onChange={(event) => setAccountForm((current) => ({ ...current, [field]: event.target.value }))}
+                      className="w-full bg-transparent border-b-2 border-slate-200 dark:border-slate-700 py-1 text-sm font-bold outline-none focus:border-primary transition-colors text-slate-900 dark:text-white"
+                      type={item.type}
+                      value={accountForm[item.field]}
+                      onChange={(event) => setAccountForm((current) => ({ ...current, [item.field]: event.target.value }))}
                     />
                   ) : (
-                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{accountForm[field] || 'Not set'}</p>
+                    <p className="text-[15px] font-bold text-slate-900 dark:text-white truncate">{accountForm[item.field] || 'Not configured'}</p>
                   )}
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-bold flex items-center gap-2">
-                <span className="material-symbols-outlined text-primary">analytics</span>
-                Medical History Highlights
+          {/* Medical Highlights */}
+          <div className="surface-card p-6 sm:p-10">
+            <div className="flex justify-between items-center mb-8">
+              <h3 className="text-xl font-bold flex items-center gap-3 text-slate-900 dark:text-white">
+                <div className="p-2 bg-accent/10 rounded-lg">
+                  <span className="material-symbols-outlined text-accent text-2xl">clinical_notes</span>
+                </div>
+                Clinical Highlights
               </h3>
-              <div>
-                <button onClick={handleEditToggle} className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-sm font-semibold transition-colors" type="button">
-                  {isEditing ? "Cancel" : "Edit Details"}
-                </button>
-              </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
-                <div className="text-rose-500 mb-2">
-                  <span className="material-symbols-outlined">water_drop</span>
-                </div>
-                <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">Blood Type</p>
-                {isEditing ? (
-                   <input 
-                     type="text" 
-                     className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded p-1 text-sm outline-none" 
-                     value={medicalForm.bloodType || ''}
-                     onChange={(e) => setMedicalForm({...medicalForm, bloodType: e.target.value})}
-                   />
-                ) : (
-                  <p className="text-lg font-bold">{profile.bloodType}</p>
-                )}
-              </div>
-              <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
-                <div className="text-amber-500 mb-2">
-                  <span className="material-symbols-outlined">warning</span>
-                </div>
-                <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">Allergies</p>
-                {isEditing ? (
-                   <input 
-                     type="text" 
-                     className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded p-1 text-sm outline-none" 
-                     value={medicalForm.allergies || ''}
-                     onChange={(e) => setMedicalForm({...medicalForm, allergies: e.target.value})}
-                   />
-                ) : (
-                  <p className="text-lg font-bold">{profile.allergies}</p>
-                )}
-              </div>
-              <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700">
-                <div className="text-blue-500 mb-2">
-                  <span className="material-symbols-outlined">vital_signs</span>
-                </div>
-                <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">Chronic</p>
-                {isEditing ? (
-                   <input 
-                     type="text" 
-                     className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded p-1 text-sm outline-none" 
-                     value={medicalForm.chronic || ''}
-                     onChange={(e) => setMedicalForm({...medicalForm, chronic: e.target.value})}
-                   />
-                ) : (
-                  <p className="text-lg font-bold">{profile.chronic}</p>
-                )}
-              </div>
-            </div>
-          </div>
-          {/* Insurance Information */}
-          <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-lg font-bold flex items-center gap-2 text-slate-900 dark:text-slate-100">
-                <span className="material-symbols-outlined text-primary">payments</span>
-                Insurance Information
-              </h3>
-              <button className="text-primary text-sm font-bold flex items-center gap-1 dark:text-slate-100">
-                <span className="material-symbols-outlined text-sm">add</span> Add New
-              </button>
-            </div>
-            <div className="flex items-center gap-6 p-6 rounded-xl bg-gradient-to-br from-primary to-slate-800 text-white relative overflow-hidden group">
-              <div className="absolute top-0 right-0 p-8 opacity-10">
-                <span className="material-symbols-outlined text-8xl text-white">verified_user</span>
-              </div>
-              <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between w-full gap-4">
-                <div className="space-y-4">
-                  <div>
-                    <p className="text-xs opacity-70 uppercase font-bold tracking-widest text-white">Provider</p>
-                    <p className="text-xl font-bold text-white">Blue Shield Global Premium</p>
+            
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              {[
+                { label: 'Blood Type', field: 'bloodType', icon: 'water_drop', color: 'rose', value: profile.bloodType },
+                { label: 'Allergies', field: 'allergies', icon: 'warning', color: 'amber', value: profile.allergies },
+                { label: 'Chronic Conditions', field: 'chronic', icon: 'vital_signs', color: 'indigo', value: profile.chronic }
+              ].map((item) => (
+                <div key={item.field} className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 hover:border-primary/20 transition-all group">
+                  <div className={`mb-4 flex items-center justify-between`}>
+                    <span className={`material-symbols-outlined text-2xl ${item.color === 'rose' ? 'text-rose-500' : item.color === 'amber' ? 'text-amber-500' : 'text-indigo-500'}`}>{item.icon}</span>
+                    {item.value === 'Not set' && <span className={`w-2 h-2 rounded-full animate-pulse ${item.color === 'rose' ? 'bg-rose-400' : item.color === 'amber' ? 'bg-amber-400' : 'bg-indigo-400'}`}></span>}
                   </div>
-                  <div className="grid grid-cols-2 gap-8">
-                    <div>
-                      <p className="text-xs opacity-70 uppercase font-bold tracking-widest text-white">Policy ID</p>
-                      <p className="font-mono font-bold tracking-wider text-white">BSG-7749221-X</p>
-                    </div>
-                    <div>
-                      <p className="text-xs opacity-70 uppercase font-bold tracking-widest text-white">Expiry</p>
-                      <p className="font-bold tracking-wider text-white">12 / 2025</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="bg-white/20 backdrop-blur-md rounded-lg p-3 border border-white/30 self-start md:self-center">
-                  <p className="text-[10px] uppercase font-bold opacity-80 mb-1 text-white">Status</p>
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
-                    <span className="text-sm font-bold uppercase text-white">Active</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          {/* Notification Settings */}
-          <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
-            <h3 className="text-lg font-bold mb-6 flex items-center gap-2 text-slate-900 dark:text-slate-100">
-              <span className="material-symbols-outlined text-primary">notifications_active</span>
-              Notification Preferences
-            </h3>
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-bold text-slate-900 dark:text-slate-100">Appointment Reminders</p>
-                  <p className="text-sm text-slate-500">Get notified 24 hours before your visit</p>
-                </div>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input defaultChecked className="sr-only peer" type="checkbox"/>
-                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
-                </label>
-              </div>
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-bold text-slate-900 dark:text-slate-100">New Lab Results</p>
-                  <p className="text-sm text-slate-500">Instant alert when doctors upload findings</p>
-                </div>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input defaultChecked className="sr-only peer" type="checkbox"/>
-                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
-                </label>
-              </div>
-              <div className="flex items-center justify-between opacity-60">
-                <div>
-                  <p className="font-bold text-slate-900 dark:text-slate-100">Newsletter & Updates</p>
-                  <p className="text-sm text-slate-500">Weekly health tips and CareAI news</p>
-                </div>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input className="sr-only peer" type="checkbox"/>
-                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
-                </label>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="space-y-8">
-          <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Emergency Contacts</h3>
-              <button className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md">
-                <span className="material-symbols-outlined text-slate-400">more_horiz</span>
-              </button>
-            </div>
-            <div className="space-y-4">
-              <div className="flex items-center gap-3 p-3 rounded-lg border border-slate-100 dark:border-slate-800 hover:border-primary/30 transition-colors">
-                <div className="w-10 h-10 rounded-full bg-slate-200 bg-cover bg-center" title="Portrait of Sarah Johnson emergency contact" style={{backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuB_B7JXjztLbadGbkWJmL4O2u-OjdUukKp9GKi9V6RJhcfb5RPH_5Pb0Y9sAaRiEsYBT-Fh575YCXGt-uWuoRBQAKw30HZSf_Iy1gJPrgrwrrbflrVHRfbd-NMkbPRocdc5QMKKeYWmtDDjLPW2XZqW5FsBSV4pdnzLAIBnDYKKuMOZ3QWfYVWHW2zu8Q9N21no1qZvMfMmsq9rWkuz2jqUA6vB9gTAu6-BF926wxj6qzkxTuHClhYt-VzS8Mv8WUGbAJBjJY5_-Ot7')"}}></div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold truncate text-slate-900 dark:text-slate-100">Primary Contact</p>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">{item.label}</p>
                   {isEditing ? (
-                    <input
-                      className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-primary dark:border-slate-700 dark:bg-slate-900"
-                      type="text"
-                      value={accountForm.emergencyContact || ''}
-                      onChange={(event) => setAccountForm((current) => ({ ...current, emergencyContact: event.target.value }))}
-                      placeholder="Name • Relationship • Phone"
+                    <input 
+                      type="text" 
+                      className="w-full bg-transparent border-b-2 border-slate-200 dark:border-slate-700 py-1 text-sm font-bold outline-none focus:border-primary transition-colors text-slate-900 dark:text-white" 
+                      value={medicalForm[item.field] || ''}
+                      onChange={(e) => setMedicalForm({...medicalForm, [item.field]: e.target.value})}
                     />
                   ) : (
-                    <p className="text-xs text-slate-500 font-medium">{accountForm.emergencyContact || currentUser?.emergencyContact || profile.emergencyContact || 'Not set'}</p>
+                    <p className={`text-lg font-black tracking-tight ${item.value === 'Not set' ? 'text-slate-300 dark:text-slate-700' : 'text-slate-900 dark:text-white'}`}>{item.value}</p>
                   )}
                 </div>
-                <button className="p-2 text-primary hover:bg-primary/10 rounded-full">
-                  <span className="material-symbols-outlined text-lg">call</span>
+              ))}
+            </div>
+          </div>
+
+          {/* Insurance Card */}
+          <div className="surface-card p-6 sm:p-10 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 w-80 h-80 bg-primary/5 rounded-full blur-3xl translate-x-1/4 -translate-y-1/4 pointer-events-none group-hover:bg-primary/10 transition-colors" />
+            <h3 className="text-xl font-bold mb-8 flex items-center gap-3 text-slate-900 dark:text-white">
+              <div className="p-2 bg-indigo-500/10 rounded-lg">
+                <span className="material-symbols-outlined text-indigo-500 text-2xl">verified_user</span>
+              </div>
+              Digital Insurance Vault
+            </h3>
+            
+            <div className="relative z-10 bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 p-8 rounded-[32px] text-white shadow-2xl shadow-indigo-500/20 group-hover:scale-[1.01] transition-transform duration-500">
+               <div className="flex justify-between items-start mb-12">
+                 <div>
+                   <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-60 mb-1">Provider</p>
+                   <p className="text-2xl font-black tracking-tight">Blue Shield Global Premium</p>
+                 </div>
+                 <div className="p-3 bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20">
+                   <span className="material-symbols-outlined text-3xl">contactless</span>
+                 </div>
+               </div>
+               
+               <div className="flex flex-col sm:flex-row justify-between items-end gap-6">
+                 <div className="space-y-6">
+                   <div>
+                     <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-60 mb-1">Policy Number</p>
+                     <p className="text-lg font-mono font-bold tracking-[0.15em]">BSG-7749221-X-PRM</p>
+                   </div>
+                   <div>
+                     <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-60 mb-1">Holder</p>
+                     <p className="font-bold">{currentUser?.name}</p>
+                   </div>
+                 </div>
+                 <div className="text-right">
+                    <div className="px-4 py-2 bg-emerald-500/20 backdrop-blur-md rounded-xl border border-emerald-500/30 inline-flex items-center gap-2">
+                       <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+                       <span className="text-[10px] font-black uppercase tracking-widest">Active Coverage</span>
+                    </div>
+                 </div>
+               </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column */}
+        <div className="space-y-8">
+          
+          {/* Security & Access */}
+          <div className="surface-card p-6 sm:p-8">
+            <h3 className="text-lg font-bold mb-6 text-slate-900 dark:text-white flex items-center gap-2">
+               <span className="material-symbols-outlined text-primary">security</span>
+               Security Center
+            </h3>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-3">
+                  <div className="p-1.5 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg">
+                    <span className="material-symbols-outlined text-emerald-600 text-sm">enhanced_encryption</span>
+                  </div>
+                  <span className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">2FA Secure</span>
+                </div>
+                <span className="text-[10px] font-black text-emerald-600 bg-emerald-100 dark:bg-emerald-900/30 px-2.5 py-1 rounded-lg">ACTIVE</span>
+              </div>
+              
+              <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800 opacity-60">
+                <div className="flex items-center gap-3">
+                  <div className="p-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg">
+                    <span className="material-symbols-outlined text-slate-500 text-sm">fingerprint</span>
+                  </div>
+                  <span className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Biometrics</span>
+                </div>
+                <span className="text-[10px] font-black text-slate-400 bg-slate-200 dark:bg-slate-700 px-2.5 py-1 rounded-lg">DISABLED</span>
+              </div>
+              
+              <button className="w-full py-4 text-xs font-black text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-700 transition-all uppercase tracking-widest mt-4">
+                Update Password
+              </button>
+            </div>
+          </div>
+
+          {/* Privacy Tip */}
+          <div className="bg-primary/10 dark:bg-primary/20 p-8 rounded-[32px] relative overflow-hidden group">
+            <div className="absolute top-0 left-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
+            <div className="flex gap-4 items-start relative z-10">
+              <div className="p-3 bg-primary rounded-2xl text-white shadow-xl shadow-primary/30">
+                <span className="material-symbols-outlined text-xl">verified</span>
+              </div>
+              <div>
+                <p className="text-sm font-black text-primary dark:text-white uppercase tracking-widest">Privacy Shield</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-3 leading-relaxed font-medium">
+                  "Your data is protected by end-to-end encryption. Only verified physicians can request temporary access to your medical history."
+                </p>
+                <button className="text-primary text-[10px] font-black uppercase mt-5 hover:underline flex items-center gap-2">
+                  Privacy Policy
+                  <span className="material-symbols-outlined text-xs">arrow_forward</span>
                 </button>
               </div>
             </div>
           </div>
-          <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
-            <h3 className="text-lg font-bold mb-4 text-slate-900 dark:text-slate-100">Account Security</h3>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
-                <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-primary">lock_reset</span>
-                  <span className="text-sm font-medium">Two-Factor Auth</span>
-                </div>
-                <span className="text-xs font-bold text-emerald-600 bg-emerald-100 dark:bg-emerald-900/30 px-2 py-1 rounded">ON</span>
-              </div>
-              <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
-                <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-primary">fingerprint</span>
-                  <span className="text-sm font-medium">Biometric Login</span>
-                </div>
-                <span className="text-xs font-bold text-slate-400 bg-slate-200 dark:bg-slate-700 px-2 py-1 rounded">OFF</span>
-              </div>
-              <button className="w-full py-3 text-sm font-bold border-2 border-slate-100 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors mt-2 text-slate-900 dark:text-slate-100">
-                Change Password
-              </button>
-              <button className="w-full py-3 text-sm font-bold border-2 border-primary/20 text-primary hover:bg-primary/5 rounded-lg transition-colors" onClick={logout} type="button">
-                Log Out
-              </button>
-            </div>
-          </div>
-          <div className="bg-primary/5 dark:bg-primary/10 p-6 rounded-xl border border-primary/10">
-            <div className="flex gap-3 items-start">
-              <div className="p-2 bg-primary rounded-lg text-white">
-                <span className="material-symbols-outlined text-sm text-white">auto_awesome</span>
-              </div>
-              <div>
-                <p className="text-sm font-bold text-primary dark:text-slate-200">AI Privacy Tip</p>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
-                  "Your medical data is encrypted with AES-256. Only you and your authorized physicians can decrypt this information."
-                </p>
-                <button className="text-primary text-[10px] font-bold uppercase mt-2 hover:underline dark:text-slate-200">Manage Permissions</button>
-              </div>
-            </div>
-          </div>
+
+          {/* Logout Action */}
+          <button 
+            onClick={logout}
+            className="w-full py-4 bg-rose-50 dark:bg-rose-900/10 text-rose-600 font-black rounded-2xl border-2 border-rose-100 dark:border-rose-900/30 hover:bg-rose-100 dark:hover:bg-rose-900/20 transition-all flex items-center justify-center gap-3 text-xs uppercase tracking-[0.2em]"
+          >
+            <span className="material-symbols-outlined">logout</span>
+            Sign Out Securely
+          </button>
         </div>
       </div>
-      <div className="mt-12 p-8 border-t border-slate-200 dark:border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6">
+
+      {/* Danger Zone */}
+      <div className="mt-20 p-10 bg-rose-50/30 dark:bg-rose-900/5 rounded-[40px] border-2 border-rose-100/50 dark:border-rose-900/20 flex flex-col md:flex-row items-center justify-between gap-8">
         <div>
-          <h4 className="text-lg font-bold text-rose-600">Danger Zone</h4>
-          <p className="text-sm text-slate-500">Permanently delete your account and all health records</p>
+          <h4 className="text-2xl font-black text-rose-600 tracking-tight">Danger Zone</h4>
+          <p className="text-sm text-slate-500 font-medium mt-1">Permanently erase your clinical records and deactivate this patient account.</p>
         </div>
-        <button className="px-6 py-3 border-2 border-rose-200 dark:border-rose-900/30 text-rose-600 font-bold rounded-xl hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors">
-          Delete Account
+        <button className="px-10 py-4 bg-white dark:bg-slate-900 border-2 border-rose-200 dark:border-rose-900/30 text-rose-600 font-black rounded-2xl hover:bg-rose-600 hover:text-white transition-all shadow-xl shadow-rose-500/5 text-xs uppercase tracking-widest">
+          Delete Identity
         </button>
       </div>
     </div>

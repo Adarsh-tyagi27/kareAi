@@ -136,16 +136,20 @@ export default function Trends() {
           </h1>
           <p className="text-slate-500 mt-1 text-sm">Track your symptom patterns and diagnosis history over time</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {[30, 60, 90].map(d => (
             <button
               key={d}
               onClick={() => setTimeRange(d)}
-              className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${timeRange === d ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-primary'}`}
+              className={`px-4 py-2 rounded-xl text-sm font-bold transition-all hover:scale-105 active:scale-95 ${timeRange === d ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-primary'}`}
             >
               {d}d
             </button>
           ))}
+          <button className="flex items-center gap-2 px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-sm font-bold rounded-xl hover:bg-primary/10 hover:text-primary transition-all">
+            <span className="material-symbols-outlined text-[18px]">download</span>
+            Export
+          </button>
         </div>
       </div>
 
@@ -173,61 +177,83 @@ export default function Trends() {
             ))}
           </div>
 
-          {/* Body System Frequency Chart */}
-          <div className="bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-6">
-              <span className="material-symbols-outlined text-primary">bar_chart</span>
-              Frequency by Body System
-            </h2>
-            <div className="space-y-4">
-              {systemCounts.map(([system, count]) => {
-                const colors = SYSTEM_COLORS[system] || SYSTEM_COLORS['Other'];
-                const pct = Math.round((count / maxCount) * 100);
-                return (
-                  <div key={system} className="flex items-center gap-4">
-                    <div className="w-32 text-right shrink-0">
-                      <span className={`text-sm font-bold ${colors.text}`}>{system}</span>
-                    </div>
-                    <div className="flex-1 bg-slate-100 dark:bg-slate-700 rounded-full h-7 overflow-hidden">
-                      <div
-                        className={`h-full ${colors.bg} rounded-full flex items-center px-3 transition-all duration-700`}
-                        style={{ width: `${Math.max(pct, 8)}%` }}
-                      >
-                        <span className="text-white text-xs font-black ml-auto">{count}</span>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+          {/* CareAI Insights */}
+          <div className="bg-gradient-to-br from-slate-900 to-[#1e293b] dark:from-primary/20 dark:to-slate-900 border border-slate-800 dark:border-primary/20 rounded-3xl p-6 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/20 transition-all duration-1000" />
+            <div className="relative z-10">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 bg-primary/20 rounded-xl flex items-center justify-center border border-primary/30">
+                  <span className="material-symbols-outlined text-primary animate-pulse">psychiatry</span>
+                </div>
+                <h2 className="text-lg font-bold text-white">CareAI Insights</h2>
+              </div>
+              <p className="text-slate-300 text-sm leading-relaxed max-w-2xl">
+                Based on your last {parsed.length} health inputs, your most active body system is <span className="text-primary font-bold">{systemCounts[0]?.[0]}</span>. 
+                {conditionCounts.filter(([, c]) => c > 1).length > 0 ? (
+                  ` We've detected recurring patterns in ${conditionCounts.filter(([, c]) => c > 1).map(([n]) => n).join(', ')}. `
+                ) : ' No major recurring conditions detected in this period. '}
+                Consider sharing these trends with your primary physician during your next visit.
+              </p>
             </div>
           </div>
 
-          {/* Recurring Conditions */}
-          {conditionCounts.filter(([, c]) => c > 1).length > 0 && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div className="bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 shadow-sm">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-6">
+                <span className="material-symbols-outlined text-primary">bar_chart</span>
+                Frequency by Body System
+              </h2>
+              <div className="space-y-4">
+                {systemCounts.map(([system, count]) => {
+                  const colors = SYSTEM_COLORS[system] || SYSTEM_COLORS['Other'];
+                  const pct = Math.round((count / maxCount) * 100);
+                  return (
+                    <div key={system} className="flex items-center gap-4 group">
+                      <div className="w-32 text-right shrink-0">
+                        <span className={`text-sm font-bold ${colors.text} group-hover:scale-105 transition-transform inline-block`}>{system}</span>
+                      </div>
+                      <div className="flex-1 bg-slate-100 dark:bg-slate-700/50 rounded-full h-8 overflow-hidden">
+                        <div
+                          className={`h-full ${colors.bg} rounded-full flex items-center px-4 transition-all duration-1000 ease-out shadow-inner relative`}
+                          style={{ width: `${Math.max(pct, 12)}%` }}
+                        >
+                          <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-50" />
+                          <span className="text-white text-xs font-black ml-auto relative z-10">{count}</span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="bg-amber-50 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-800/30 rounded-3xl p-6">
               <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-4">
                 <span className="material-symbols-outlined text-amber-500">repeat</span>
                 Recurring Conditions
-                <span className="text-xs font-semibold bg-amber-200 dark:bg-amber-800/50 text-amber-700 dark:text-amber-300 px-2 py-0.5 rounded-full ml-auto">Attention Needed</span>
               </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {conditionCounts.filter(([, c]) => c > 1).map(([name, count]) => (
-                  <div key={name} className="bg-white dark:bg-slate-800 border border-amber-200 dark:border-amber-800/30 rounded-2xl p-4 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-amber-100 dark:bg-amber-900/30 rounded-xl flex items-center justify-center">
-                        <span className="material-symbols-outlined text-amber-500">health_and_safety</span>
+              <div className="space-y-3">
+                {conditionCounts.filter(([, c]) => c > 1).length > 0 ? (
+                  conditionCounts.filter(([, c]) => c > 1).map(([name, count]) => (
+                    <div key={name} className="bg-white dark:bg-slate-800 border border-amber-200 dark:border-amber-800/30 rounded-2xl p-4 flex items-center justify-between hover:shadow-md transition-all hover:scale-[1.02]">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-amber-100 dark:bg-amber-900/30 rounded-xl flex items-center justify-center">
+                          <span className="material-symbols-outlined text-amber-500">health_and_safety</span>
+                        </div>
+                        <div>
+                          <p className="font-bold text-slate-900 dark:text-white text-sm">{name}</p>
+                          <p className="text-xs text-slate-500">Appeared {count} times</p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="font-bold text-slate-900 dark:text-white text-sm">{name}</p>
-                        <p className="text-xs text-slate-500">Appeared {count} times</p>
-                      </div>
+                      <span className="text-2xl font-black text-amber-500">{count}×</span>
                     </div>
-                    <span className="text-2xl font-black text-amber-500">{count}×</span>
-                  </div>
-                ))}
+                  ))
+                ) : (
+                  <p className="text-sm text-slate-500 italic text-center py-8">No major recurring conditions detected.</p>
+                )}
               </div>
             </div>
-          )}
+          </div>
 
           {/* Timeline */}
           <div className="bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 shadow-sm">

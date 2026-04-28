@@ -5,6 +5,7 @@ import Consultations from '../components/Consultations';
 import RecentLabs from '../components/RecentLabs';
 import HealthScore from '../components/HealthScore';
 import Widgets from '../components/Widgets';
+import DashboardSkeleton from '../components/DashboardSkeleton';
 import { useAuth } from '../context/AuthContext';
 
 const parseAppointmentDateTime = (appointment) => {
@@ -46,6 +47,8 @@ const parseAppointmentDateTime = (appointment) => {
 
 export default function Dashboard() {
   const [data, setData] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('visits');
   const { currentUser, apiFetch } = useAuth();
 
   useEffect(() => {
@@ -54,6 +57,7 @@ export default function Dashboard() {
         return;
       }
 
+      setIsLoading(true);
       try {
         const [dashboardResp, appointmentsResp] = await Promise.all([
           apiFetch('/api/dashboard'),
@@ -85,24 +89,58 @@ export default function Dashboard() {
         });
       } catch (err) {
         console.error("Failed to fetch dashboard data:", err);
+      } finally {
+        setIsLoading(false);
       }
     };
     fetchDashboardData();
   }, [currentUser?.id, apiFetch]);
+
+  if (isLoading) {
+    return <DashboardSkeleton />;
+  }
+
   return (
-    <>
+    <div className="animate-in fade-in duration-700 space-y-8 pb-12">
       <Hero nextAppointment={data?.nextAppointment || null} />
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-8">
+      
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+        {/* Main Content Area - 8 columns */}
+        <div className="lg:col-span-8 space-y-8">
           <Vitals intakes={data?.recentIntakes || []} profile={data?.profile} />
-          <Consultations appointments={data?.appointments || []} />
-          <RecentLabs labs={data?.recentLabs || []} />
+          
+          <div className="surface-card overflow-hidden">
+            <div className="flex border-b border-slate-100 dark:border-slate-800">
+              <button 
+                onClick={() => setActiveTab('visits')}
+                className={`flex-1 py-4 px-6 text-xs font-black uppercase tracking-widest transition-all ${activeTab === 'visits' ? 'text-primary border-b-2 border-primary bg-primary/5' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}
+              >
+                Recent Visits
+              </button>
+              <button 
+                onClick={() => setActiveTab('labs')}
+                className={`flex-1 py-4 px-6 text-xs font-black uppercase tracking-widest transition-all ${activeTab === 'labs' ? 'text-primary border-b-2 border-primary bg-primary/5' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'}`}
+              >
+                Lab History
+              </button>
+            </div>
+            
+            <div className="p-1">
+              {activeTab === 'visits' ? (
+                <Consultations appointments={data?.appointments || []} />
+              ) : (
+                <RecentLabs labs={data?.recentLabs || []} />
+              )}
+            </div>
+          </div>
         </div>
-        <div className="space-y-8">
+
+        {/* Sidebar - 4 columns */}
+        <div className="lg:col-span-4 space-y-8">
           <HealthScore profile={data?.profile} appointments={data?.appointments || []} />
           <Widgets profile={data?.profile} />
         </div>
       </div>
-    </>
+    </div>
   );
 }

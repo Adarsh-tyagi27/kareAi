@@ -92,60 +92,106 @@ export default function Signup() {
     : null;
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top_right,_rgba(27,44,75,0.12),_transparent_32%),linear-gradient(135deg,_#f7fafc_0%,_#edf4fa_48%,_#e3ecf5_100%)] px-6 py-10 text-slate-900">
-      <div className="mx-auto grid min-h-[calc(100vh-5rem)] max-w-6xl overflow-hidden rounded-[32px] border border-white/70 bg-white/80 shadow-[0_30px_80px_rgba(15,23,42,0.12)] backdrop-blur-xl lg:grid-cols-[0.95fr_1.05fr]">
-        <section className="flex items-center justify-center px-6 py-10 sm:px-10 lg:px-14">
-          <div className="w-full max-w-md space-y-8">
-            <div>
-              <p className="text-sm font-bold uppercase tracking-[0.28em] text-primary/70">Get Started</p>
-              <h2 className="mt-3 text-4xl font-black tracking-tight text-slate-900">Create your account</h2>
-              <p className="mt-2 text-sm text-slate-500">
-                Set up your CareAI login and we will use those details across your profile.
+    <div className="min-h-screen px-6 py-10 flex items-center justify-center relative overflow-hidden">
+      {/* Background decoration */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(circle_at_center,_rgba(20,184,166,0.03),_transparent_80%)] pointer-events-none" />
+      
+      {/* Centered Floating Card */}
+      <div className="mx-auto w-full max-w-5xl grid min-h-[650px] overflow-hidden rounded-[40px] bg-white dark:bg-slate-900 shadow-2xl border border-slate-100 dark:border-slate-800 lg:grid-cols-[1.1fr_0.9fr] relative z-10">
+        
+        {/* Left side - Branding & Visuals */}
+        <section className="hidden lg:flex flex-col relative items-start justify-center p-14 bg-slate-50/50 dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,_rgba(20,184,166,0.04),_transparent_50%)]" />
+          
+          <div className="relative z-10 w-full max-w-sm">
+            <div className="w-16 h-16 rounded-2xl bg-white dark:bg-slate-800 text-accent flex items-center justify-center border border-slate-100 dark:border-slate-700 shadow-sm mb-12">
+              <span className="material-symbols-outlined !text-3xl">shield_lock</span>
+            </div>
+            <h2 className="text-4xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.1] mb-6">
+              Secure clinical <br/>
+              <span className="text-accent">onboarding.</span>
+            </h2>
+            <p className="text-sm font-medium text-slate-500 dark:text-slate-400 leading-relaxed mb-12">
+              Join thousands of medical professionals using CareAI to streamline diagnostics and improve patient outcomes through data intelligence.
+            </p>
+            
+            <div className="space-y-6">
+              <div className="flex items-start gap-4">
+                <div className="mt-1 w-5 h-5 rounded-full bg-white dark:bg-slate-800 text-accent flex items-center justify-center flex-shrink-0 shadow-sm border border-slate-100 dark:border-slate-700">
+                  <span className="material-symbols-outlined !text-[12px] font-black">check</span>
+                </div>
+                <div>
+                  <div className="text-[11px] font-black uppercase tracking-widest text-slate-900 dark:text-white">End-to-End Encryption</div>
+                  <div className="text-xs text-slate-500 mt-1">All patient data is encrypted at rest and in transit.</div>
+                </div>
+              </div>
+              <div className="flex items-start gap-4">
+                <div className="mt-1 w-5 h-5 rounded-full bg-white dark:bg-slate-800 text-accent flex items-center justify-center flex-shrink-0 shadow-sm border border-slate-100 dark:border-slate-700">
+                  <span className="material-symbols-outlined !text-[12px] font-black">check</span>
+                </div>
+                <div>
+                  <div className="text-[11px] font-black uppercase tracking-widest text-slate-900 dark:text-white">Professional Verification</div>
+                  <div className="text-xs text-slate-500 mt-1">We verify all clinical credentials before granting access.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Right side - Signup Form */}
+        <section className="flex items-center justify-center p-8 sm:p-12 lg:p-14 bg-white dark:bg-slate-900 overflow-y-auto">
+          <div className="w-full max-w-sm py-8 lg:py-0">
+            <div className="text-center lg:text-left space-y-3 mb-10">
+              <div className="lg:hidden mx-auto w-12 h-12 rounded-xl bg-accent/10 text-accent flex items-center justify-center border border-accent/20 mb-6">
+                <span className="material-symbols-outlined !text-2xl">shield_lock</span>
+              </div>
+              <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">Create Profile</h1>
+              <p className="text-sm font-medium text-slate-400 dark:text-slate-500">
+                Provide your details to request clinical access.
               </p>
             </div>
 
             <form className="space-y-5" onSubmit={handleSubmit}>
               <div className="space-y-2">
-                <label className="text-sm font-semibold text-slate-700">Full name</label>
+                <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">Full Name</label>
                 <input
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none transition focus:border-primary focus:bg-white"
+                  className="w-full rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900 px-5 py-3.5 text-sm font-bold outline-none transition focus:border-accent focus:bg-white dark:focus:bg-slate-950 shadow-sm"
                   type="text"
                   value={formData.name}
                   onChange={handleChange('name')}
-                  placeholder="Alex Johnson"
+                  placeholder="Dr. Alex Johnson"
                   required
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-semibold text-slate-700">Email</label>
+                <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">Access Email</label>
                 <input
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none transition focus:border-primary focus:bg-white"
+                  className="w-full rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900 px-5 py-3.5 text-sm font-bold outline-none transition focus:border-accent focus:bg-white dark:focus:bg-slate-950 shadow-sm"
                   type="email"
                   value={formData.email}
                   onChange={handleChange('email')}
-                  placeholder="alex@example.com"
+                  placeholder="alex@clinical.edu"
                   required
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-semibold text-slate-700">Password</label>
+                <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">Security Key</label>
                 <input
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none transition focus:border-primary focus:bg-white"
+                  className="w-full rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900 px-5 py-3.5 text-sm font-bold outline-none transition focus:border-accent focus:bg-white dark:focus:bg-slate-950 shadow-sm"
                   type="password"
                   value={formData.password}
                   onChange={handleChange('password')}
-                  placeholder="Create a strong password"
+                  placeholder="••••••••"
                   required
                 />
-                {/* Live password strength checklist */}
                 {passwordStrengthItems && (
-                  <ul className="mt-2 space-y-1">
+                  <ul className="mt-3 grid grid-cols-2 gap-2 ml-1">
                     {passwordStrengthItems.map((rule) => (
-                      <li key={rule.label} className={`flex items-center gap-2 text-xs font-medium transition-colors ${rule.passed ? 'text-emerald-600' : 'text-slate-400'}`}>
-                        <span className="material-symbols-outlined text-[14px]">
-                          {rule.passed ? 'check_circle' : 'radio_button_unchecked'}
+                      <li key={rule.label} className={`flex items-center gap-2 text-[9px] font-black uppercase tracking-tight transition-colors ${rule.passed ? 'text-teal-500' : 'text-slate-300'}`}>
+                        <span className="material-symbols-outlined !text-[12px]">
+                          {rule.passed ? 'task_alt' : 'circle'}
                         </span>
                         {rule.label}
                       </li>
@@ -155,73 +201,40 @@ export default function Signup() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-semibold text-slate-700">Confirm password</label>
+                <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 ml-1">Confirm Key</label>
                 <input
-                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm outline-none transition focus:border-primary focus:bg-white"
+                  className="w-full rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900 px-5 py-3.5 text-sm font-bold outline-none transition focus:border-accent focus:bg-white dark:focus:bg-slate-950 shadow-sm"
                   type="password"
                   value={formData.confirmPassword}
                   onChange={handleChange('confirmPassword')}
-                  placeholder="Repeat your password"
+                  placeholder="••••••••"
                   required
                 />
               </div>
 
-              {errorMessage ? (
-                <div className="flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3">
-                  <span className="material-symbols-outlined text-[18px] text-rose-500 mt-0.5 shrink-0">error</span>
-                  <p className="text-sm text-rose-700 leading-relaxed">{errorMessage}</p>
+              {errorMessage && (
+                <div className="rounded-2xl border border-rose-100 bg-rose-50/50 px-5 py-4 text-[10px] font-black text-rose-500 uppercase tracking-widest animate-in fade-in text-center">
+                  {errorMessage}
                 </div>
-              ) : null}
+              )}
 
-              <button
-                className="w-full rounded-2xl bg-primary px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-primary/20 transition hover:bg-primary/95 disabled:cursor-not-allowed disabled:opacity-60"
-                disabled={isSubmitting}
-                type="submit"
-              >
-                {isSubmitting ? 'Creating account…' : 'Create Account'}
-              </button>
+              <div className="pt-2">
+                <button
+                  className="w-full rounded-2xl bg-accent px-6 py-4 text-xs font-black text-white shadow-lg shadow-accent/20 transition hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 uppercase tracking-widest"
+                  disabled={isSubmitting}
+                  type="submit"
+                >
+                  {isSubmitting ? 'Provisioning...' : 'Request Access'}
+                </button>
+              </div>
             </form>
 
-            <p className="text-sm text-slate-500">
-              Already registered?{' '}
-              <Link className="font-bold text-primary hover:underline" to="/login">
-                Log in
+            <p className="mt-8 text-center lg:text-left text-[10px] font-black uppercase tracking-widest text-slate-400">
+              Already verified?{' '}
+              <Link className="text-accent hover:underline font-bold" to="/login">
+                Access Vault
               </Link>
             </p>
-          </div>
-        </section>
-
-        <section className="relative hidden overflow-hidden bg-slate-950 px-10 py-12 text-white lg:flex lg:flex-col lg:justify-between">
-          <div className="absolute inset-0 bg-[linear-gradient(160deg,rgba(27,44,75,0.9),rgba(15,23,42,0.95)),radial-gradient(circle_at_top_right,rgba(129,140,248,0.18),transparent_25%)]" />
-          <div className="relative z-10 space-y-6">
-            <div className="inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold tracking-wide">
-              <span className="material-symbols-outlined">shield_lock</span>
-              Personalize Your CareAI Profile
-            </div>
-            <div className="space-y-4">
-              <h1 className="max-w-md text-5xl font-black leading-tight tracking-tight">
-                One account, every care touchpoint.
-              </h1>
-              <p className="max-w-md text-base text-white/80">
-                Your name, email, patient ID, and member details automatically appear in the profile area after sign-up.
-              </p>
-            </div>
-          </div>
-          <div className="relative z-10 space-y-4 rounded-[28px] border border-white/10 bg-white/10 p-6 backdrop-blur-md">
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
-              <div>
-                <p className="text-xs uppercase tracking-[0.28em] text-white/60">Included</p>
-                <p className="mt-2 text-2xl font-black">Profile Sync</p>
-              </div>
-              <span className="rounded-full bg-emerald-400/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-200">
-                Enabled
-              </span>
-            </div>
-            <div className="grid gap-3 text-sm text-white/80">
-              <div className="rounded-2xl border border-white/10 bg-black/10 px-4 py-3">Editable account name and contact details</div>
-              <div className="rounded-2xl border border-white/10 bg-black/10 px-4 py-3">Protected access to dashboard, labs, and appointments</div>
-              <div className="rounded-2xl border border-white/10 bg-black/10 px-4 py-3">Persistent login stored securely in this browser</div>
-            </div>
           </div>
         </section>
       </div>

@@ -898,32 +898,33 @@ const listAppointments = async (userId, limit = 100, offset = 0) => {
 };
 
 const createAppointmentRecord = async ({ userId, patientName, doctorName, date, time, reason, status }) => {
+  const normalizedStatus = status || 'Scheduled';
   const result = await runSql(
     `INSERT INTO appointments (user_id, patient_name, doctor_name, date, time, reason, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
     [
       userId,
       patientName,
-      doctorName || 'Unassigned Doctor',
-      date,
-      time || 'TBD',
-      reason,
-      status || 'Pending'
-    ]
-  );
-
+        doctorName || 'Unassigned Doctor',
+        date,
+        time || 'TBD',
+        reason,
+        normalizedStatus
+      ]
+    );
+  
   return {
     _id: result.lastID,
     userId,
     patientName,
-    doctorName: doctorName || 'Unassigned Doctor',
-    date,
-    time: time || 'TBD',
-    reason,
-    status: status || 'Pending',
-    createdAt: new Date().toISOString()
+      doctorName: doctorName || 'Unassigned Doctor',
+      date,
+      time: time || 'TBD',
+      reason,
+      status: normalizedStatus,
+      createdAt: new Date().toISOString()
+    };
   };
-};
 
 const getUserStorageSummary = async (userId) => {
   const [intakes, labs, appointments] = await Promise.all([

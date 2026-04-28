@@ -1,76 +1,88 @@
-import { useState } from 'react';
-
 export default function RecentLabs({ labs = [] }) {
   if (!labs || labs.length === 0) {
     return (
-      <div className="glass-card p-6 border border-slate-200 dark:border-slate-800 rounded-2xl">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-bold">Recent Lab Reports</h3>
+      <section className="surface-card p-5 sm:p-6 lg:p-8">
+        <p className="section-eyebrow">Lab history</p>
+        <h3 className="section-title mt-1.5">Recent lab reports</h3>
+        <div className="mt-8 flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 px-6 py-12 text-center bg-slate-50/50 dark:bg-slate-800/20">
+          <div className="relative mb-4">
+            <div className="absolute inset-0 bg-primary/10 rounded-full blur-xl" />
+            <span className="material-symbols-outlined relative z-10 text-5xl text-slate-300 dark:text-slate-600">biotech</span>
+          </div>
+          <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200">No lab reports found</h4>
+          <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400 max-w-[240px]">
+            Upload your medical documents to get AI-powered insights and track your health metrics.
+          </p>
+          <button 
+            onClick={() => window.location.href = '/labs'}
+            className="mt-6 secondary-button py-2 px-6 text-xs shadow-sm bg-white dark:bg-slate-900"
+          >
+            Go to Labs
+          </button>
         </div>
-        <div className="text-center py-12 px-4 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
-          <span className="material-symbols-outlined text-4xl text-slate-300 mb-3">science</span>
-          <h4 className="text-slate-500 font-medium">No lab reports found</h4>
-          <p className="text-sm text-slate-400 mt-1">Upload a document in the Labs tab to see AI analysis history here.</p>
-        </div>
-      </div>
+      </section>
     );
   }
 
   return (
-    <div className="glass-card p-6 border border-slate-200 dark:border-slate-800 rounded-2xl">
-      <div className="flex items-center justify-between mb-6">
-        <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100">Recent Lab Reports</h3>
-      </div>
-      <div className="space-y-4">
+    <section className="surface-card p-5 sm:p-6 lg:p-8">
+      <p className="section-eyebrow">Lab history</p>
+      <h3 className="section-title mt-1.5">Recent lab reports</h3>
+
+      <div className="mt-6 space-y-3">
         {labs.map((lab) => {
-          let summary = "AI analysis saved.";
+          let summary = 'AI analysis saved.';
           let abnormalCount = 0;
-          let parsedData = null;
 
           if (lab.extractedData) {
             try {
-              parsedData = typeof lab.extractedData === 'string' ? JSON.parse(lab.extractedData) : lab.extractedData;
+              const parsedData = typeof lab.extractedData === 'string'
+                ? JSON.parse(lab.extractedData)
+                : lab.extractedData;
               summary = parsedData?.description || summary;
-              if (parsedData?.results && Array.isArray(parsedData.results)) {
-                abnormalCount = parsedData.results.filter(r => r.isAbnormal).length;
+              if (Array.isArray(parsedData?.results)) {
+                abnormalCount = parsedData.results.filter((result) => result.isAbnormal).length;
               }
-            } catch (e) {
-              // Ignore parse errors if data is corrupted
+            } catch {
+              // Ignore corrupted extracted data and fall back to the default summary.
             }
           }
 
           return (
-            <div key={lab._id} className="p-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors group">
-              <div className="flex items-start justify-between gap-4">
+            <div key={lab._id} className="surface-subtle px-4 py-4 transition-all hover:border-slate-300">
+              <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                 <div className="flex items-start gap-3">
-                  <div className="p-2.5 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-500 rounded-lg shrink-0 mt-1">
-                    <span className="material-symbols-outlined text-xl">description</span>
+                  <div className="mt-1 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                    <span className="material-symbols-outlined text-[20px]">description</span>
                   </div>
-                  <div>
-                    <h4 className="font-bold text-slate-900 dark:text-slate-100 line-clamp-1">{lab.fileName || 'Untitled Report'}</h4>
-                    <p className="text-xs text-slate-500 font-medium mt-0.5">
-                      {new Date(lab.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                  <div className="min-w-0">
+                    <h4 className="truncate text-sm font-bold text-slate-900">{lab.fileName || 'Untitled report'}</h4>
+                    <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      {new Date(lab.createdAt).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                      })}
                     </p>
-                    <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 line-clamp-2 leading-relaxed">
-                      {summary}
-                    </p>
-                    {abnormalCount > 0 && (
-                      <div className="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 dark:bg-rose-900/20 dark:text-rose-400 text-xs font-bold border border-rose-100 dark:border-rose-900/30">
-                        <span className="material-symbols-outlined text-[14px]">warning</span>
-                        {abnormalCount} Abnormal Biomarker{abnormalCount !== 1 ? 's' : ''}
+                    <p className="mt-2.5 max-w-2xl text-xs leading-relaxed text-slate-500 line-clamp-2">{summary}</p>
+                    {abnormalCount > 0 ? (
+                      <div className="mt-3">
+                        <span className="status-pill status-pill--danger text-[9px] px-2 py-0.5">
+                          {abnormalCount} abnormal biomarker{abnormalCount !== 1 ? 's' : ''}
+                        </span>
                       </div>
-                    )}
+                    ) : null}
                   </div>
                 </div>
-                <div className="shrink-0 flex items-center gap-2">
-                  <button 
-                    onClick={() => {
-                      const apiBase = `http://${window.location.hostname}:3001`;
-                      fetch(`${apiBase}/api/labs/${lab._id}/download`, {
-                        credentials: 'include', // send HttpOnly session cookie
-                      })
-                      .then(res => res.blob())
-                      .then(blob => {
+
+                <button
+                  onClick={() => {
+                    const apiBase = import.meta.env.VITE_API_BASE || `http://${window.location.hostname}:3001`;
+                    fetch(`${apiBase}/api/labs/${lab._id}/download`, {
+                      credentials: 'include',
+                    })
+                      .then((res) => res.blob())
+                      .then((blob) => {
                         const url = window.URL.createObjectURL(blob);
                         const a = document.createElement('a');
                         a.href = url;
@@ -79,18 +91,18 @@ export default function RecentLabs({ labs = [] }) {
                         a.click();
                         a.remove();
                       });
-                    }}
-                    className="size-8 rounded-full flex items-center justify-center text-slate-400 hover:text-primary hover:bg-primary/10 transition-colors"
-                    title="Download Original"
-                  >
-                    <span className="material-symbols-outlined text-xl">download</span>
-                  </button>
-                </div>
+                  }}
+                  className="secondary-button self-start py-2 px-4 text-xs"
+                  type="button"
+                >
+                  <span className="material-symbols-outlined text-[16px]">download</span>
+                  Download
+                </button>
               </div>
             </div>
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }

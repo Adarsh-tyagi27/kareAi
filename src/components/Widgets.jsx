@@ -3,36 +3,33 @@ import { useAuth } from '../context/AuthContext';
 
 export default function Widgets({ profile = {} }) {
   const { apiFetch } = useAuth();
-  
   const [medTaken, setMedTaken] = useState(profile.medicationTaken === 1);
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [medData, setMedData] = useState({
     name: profile.medicationName || 'Aspirin 81mg',
-    time: profile.medicationTime || '10:00 AM'
+    time: profile.medicationTime || '10:00 AM',
   });
 
   useEffect(() => {
     setMedTaken(profile.medicationTaken === 1);
     setMedData({
       name: profile.medicationName || 'Aspirin 81mg',
-      time: profile.medicationTime || '10:00 AM'
+      time: profile.medicationTime || '10:00 AM',
     });
   }, [profile]);
 
   const toggleTaken = async () => {
     const newValue = !medTaken;
     setMedTaken(newValue);
-    
-    // Fire and forget save for checkbox
+
     try {
       await apiFetch('/api/profile', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...profile,
-          medicationTaken: newValue ? 1 : 0
-        })
+          medicationTaken: newValue ? 1 : 0,
+        }),
       });
     } catch (err) {
       console.error(err);
@@ -44,96 +41,104 @@ export default function Widgets({ profile = {} }) {
     try {
       const res = await apiFetch('/api/profile', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...profile,
           medicationName: medData.name,
-          medicationTime: medData.time
-        })
+          medicationTime: medData.time,
+        }),
       });
       if (res.ok) {
         setIsEditing(false);
       } else {
-        alert("Failed to save medication.");
+        alert('Failed to save medication.');
       }
     } catch (err) {
       console.error(err);
-      alert("Error saving medication.");
+      alert('Error saving medication.');
     } finally {
       setIsSaving(false);
     }
   };
 
   return (
-    <>
-      <div className="glass-card rounded-3xl p-6 shadow-sm border-l-4 border-primary">
-        <div className="flex items-center justify-between mb-4">
-          <h4 className="font-bold text-sm text-slate-700 dark:text-slate-300">Medication Reminder</h4>
-          <button 
+    <div className="space-y-4">
+      <section className="surface-card p-6">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="section-eyebrow">Reminders</p>
+            <h4 className="mt-2 font-display text-xl font-bold text-slate-950">Medication tracker</h4>
+          </div>
+          <button
             disabled={isSaving}
-            onClick={() => isEditing ? handleSaveMedication() : setIsEditing(true)}
-            className="text-xs font-bold text-primary hover:text-primary/70 transition-colors flex items-center gap-1"
+            onClick={() => (isEditing ? handleSaveMedication() : setIsEditing(true))}
+            className="secondary-button px-4 py-2 text-xs"
+            type="button"
           >
-            {isSaving ? <span className="material-symbols-outlined text-xs animate-spin">refresh</span> : null}
+            {isSaving ? <span className="material-symbols-outlined animate-spin text-[16px]">refresh</span> : null}
             {isEditing ? 'Save' : 'Edit'}
           </button>
         </div>
 
-        <div className="flex items-center gap-4">
-          <div className="p-3 bg-primary/10 text-primary rounded-xl shrink-0">
+        <div className="mt-6 flex items-start gap-4">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             <span className="material-symbols-outlined">medication</span>
           </div>
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             {isEditing ? (
-              <div className="space-y-2 w-full">
-                <input 
-                  type="text" 
+              <div className="space-y-3">
+                <input
+                  type="text"
                   placeholder="Medication name"
-                  value={medData.name} 
-                  onChange={(e) => setMedData({ ...medData, name: e.target.value })}
-                  className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-primary"
+                  value={medData.name}
+                  onChange={(event) => setMedData({ ...medData, name: event.target.value })}
+                  className="field-input"
                 />
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   placeholder="e.g. 10:00 AM"
-                  value={medData.time} 
-                  onChange={(e) => setMedData({ ...medData, time: e.target.value })}
-                  className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-primary"
+                  value={medData.time}
+                  onChange={(event) => setMedData({ ...medData, time: event.target.value })}
+                  className="field-input"
                 />
               </div>
             ) : (
               <>
-                <h4 className="font-bold text-sm truncate">{medData.name || 'Set your medication'}</h4>
-                <p className="text-xs text-slate-500">{medData.time || 'Tap Edit to set time'}</p>
+                <h4 className="font-semibold text-slate-950">{medData.name || 'Set your medication'}</h4>
+                <p className="mt-1 text-sm text-slate-500">{medData.time || 'Tap edit to set a time'}</p>
               </>
             )}
           </div>
-          {!isEditing && (
-            <button 
+          {!isEditing ? (
+            <button
               onClick={toggleTaken}
-              className={`w-8 h-8 shrink-0 rounded-full border-2 flex items-center justify-center group transition-all ${
-                medTaken 
-                  ? 'bg-emerald-500 border-emerald-500 text-white shadow-lg shadow-emerald-500/30' 
-                  : 'border-slate-200 dark:border-slate-700 hover:bg-primary hover:border-primary'
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 transition ${
+                medTaken
+                  ? 'border-emerald-500 bg-emerald-500 text-white'
+                  : 'border-slate-200 bg-white text-slate-300 hover:border-primary hover:bg-primary hover:text-white'
               }`}
+              type="button"
             >
-              <span className={`material-symbols-outlined text-lg transition-opacity ${medTaken ? 'opacity-100 text-white' : 'opacity-0 group-hover:opacity-100 text-white'}`}>check</span>
+              <span className="material-symbols-outlined text-[18px]">check</span>
             </button>
-          )}
+          ) : null}
         </div>
-      </div>
+      </section>
 
-      <div className="bg-primary/5 dark:bg-primary/20 rounded-3xl p-8">
-        <span className="material-symbols-outlined text-primary mb-4">tips_and_updates</span>
-        <h4 className="font-bold mb-2">Did you know?</h4>
-        <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Walking for just 30 minutes a day can significantly reduce the risk of cardiovascular diseases.</p>
-        <button 
+      <section className="surface-card p-6">
+        <p className="section-eyebrow">Wellness cue</p>
+        <h4 className="mt-2 font-display text-xl font-bold text-slate-950">Daily habit reminder</h4>
+        <p className="mt-3 text-sm leading-6 text-slate-500">
+          Walking for 30 minutes a day can reduce cardiovascular risk and improve long-term resilience.
+        </p>
+        <button
           onClick={() => alert("Opening full health article: 'The Benefits of Walking Daily'")}
-          className="mt-4 text-xs font-bold text-primary flex items-center gap-1 hover:underline"
+          className="secondary-button mt-5"
+          type="button"
         >
-          Read more health tips <span className="material-symbols-outlined text-xs">arrow_forward</span>
+          <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+          Read health tip
         </button>
-      </div>
-    </>
+      </section>
+    </div>
   );
 }

@@ -1,5 +1,4 @@
 import { useState, useMemo, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { generateDoctorRecommendations } from '../data/doctors';
 
@@ -62,7 +61,6 @@ export default function Intake() {
     return saved ? JSON.parse(saved) : null;
   });
   const [showCriticalAlert, setShowCriticalAlert] = useState(false);
-  const navigate = useNavigate();
   const { currentUser, apiFetch } = useAuth();
 
   // Booking Modal State
@@ -215,26 +213,26 @@ export default function Intake() {
   };
 
   return (
-    <div className="flex-1 flex items-center justify-center p-4 lg:p-8">
+    <div className="flex-1 flex items-center justify-center p-4 lg:p-6 animate-in fade-in duration-500">
       <div className="w-full max-w-3xl">
-        <div className="bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-primary/10 rounded-3xl p-8 lg:p-12 shadow-2xl backdrop-blur-sm relative overflow-hidden">
+        <div className="bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-primary/10 rounded-[var(--radius-panel)] p-6 lg:p-10 shadow-xl backdrop-blur-sm relative overflow-hidden">
 
           {/* Background decoration */}
           <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2 pointer-events-none" />
 
-          {/* LOADING STATE - Centered and isolated */}
+          {/* LOADING STATE */}
           {isSubmitting ? (
             <div className="flex flex-col items-center justify-center py-20 space-y-8 animate-in fade-in zoom-in-95 duration-500 relative z-10">
               <div className="relative">
                 <div className="absolute inset-0 border-4 border-primary/20 rounded-full animate-[spin_3s_linear_infinite]"></div>
                 <div className="absolute inset-2 border-4 border-t-primary border-l-primary border-b-transparent border-r-transparent rounded-full animate-spin flex items-center justify-center"></div>
                 <div className="w-28 h-28 bg-gradient-to-br from-primary/10 to-transparent rounded-full flex items-center justify-center backdrop-blur-sm border border-primary/20 shadow-lg shadow-primary/10">
-                  <span className="material-symbols-outlined text-5xl text-primary animate-pulse">psychiatry</span>
+                  <span className="material-symbols-outlined text-4xl text-primary animate-pulse">psychiatry</span>
                 </div>
               </div>
               
               <div className="text-center space-y-3">
-                <h3 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center justify-center gap-2">
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white flex items-center justify-center gap-2">
                   CareAI is analyzing
                   <div className="flex gap-1 items-end h-full pb-1">
                     <span className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce"></span>
@@ -267,10 +265,10 @@ export default function Intake() {
               </div>
 
               <div className="space-y-4 mb-10">
-                <h1 className="text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-slate-50 tracking-tight leading-tight">
+                <h1 className="text-2xl lg:text-3xl font-bold text-slate-900 dark:text-slate-50 tracking-tight leading-tight">
                   What symptoms are <br /><span className="text-primary">you experiencing?</span>
                 </h1>
-                <p className="text-slate-500 dark:text-slate-400 text-lg">
+                <p className="text-slate-500 dark:text-slate-400 text-base">
                   Describe how you feel in detail. Our Gemini AI will analyze your inputs to provide preliminary guidance.
                 </p>
               </div>
@@ -297,7 +295,7 @@ export default function Intake() {
                   <span
                     key={tag}
                     onClick={() => handleTagToggle(tag)}
-                    className={`px-3 py-1.5 rounded-full border text-xs font-medium cursor-pointer transition-colors ${selectedTags.includes(tag)
+                    className={`px-3 py-1.5 rounded-full border text-xs font-medium cursor-pointer transition-all hover:scale-105 active:scale-95 ${selectedTags.includes(tag)
                         ? 'bg-primary text-white border-primary glow-button'
                         : 'bg-slate-100 dark:bg-primary/5 border-slate-200 dark:border-primary/10 text-slate-600 dark:text-slate-400 hover:border-primary/40'
                       }`}
@@ -310,7 +308,7 @@ export default function Intake() {
               <div className="pt-6">
                 <button
                   onClick={handleSymptomSubmit}
-                  className="w-full group relative flex items-center justify-center h-14 bg-gradient-to-r from-primary to-[#2d436b] text-white font-bold text-lg rounded-2xl overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99] shadow-lg shadow-primary/20"
+                  className="w-full group relative flex items-center justify-center h-12 bg-primary text-white font-bold text-sm rounded-xl overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99] shadow-lg shadow-primary/20"
                 >
                   <span className="relative z-10 flex items-center gap-2">
                     Analyze Symptoms
@@ -336,10 +334,12 @@ export default function Intake() {
                       let diagnosisData = null;
                       try {
                          diagnosisData = typeof record.aiResult === 'string' ? JSON.parse(record.aiResult) : record.aiResult;
-                      } catch(e) {}
+                      } catch {
+                        diagnosisData = null;
+                      }
                       
                       return (
-                        <div key={record._id} className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700/50 flex flex-col sm:flex-row justify-between gap-4 group hover:border-primary/30 transition-colors">
+                        <div key={record._id} className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700/50 flex flex-col sm:flex-row justify-between gap-4 group hover:border-primary/30 transition-all hover:shadow-md hover:scale-[1.01]">
                           <div className="flex-1">
                              <div className="flex items-center gap-3 mb-2">
                                <h4 className="font-bold text-slate-900 dark:text-white text-md">
@@ -367,7 +367,7 @@ export default function Intake() {
                                 setAnalysisResult(diagnosisData);
                                 setRandomDoctors(generateDoctorRecommendations(diagnosisData.recommended_specialist));
                               }}
-                              className="shrink-0 flex items-center justify-center gap-2 px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-300 hover:text-primary hover:border-primary/50 transition-all self-start sm:self-center"
+                              className="shrink-0 flex items-center justify-center gap-2 px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-300 hover:text-primary hover:border-primary/50 transition-all self-start sm:self-center hover:shadow-sm"
                             >
                               View Insights
                               <span className="material-symbols-outlined text-lg">chevron_right</span>
@@ -397,14 +397,14 @@ export default function Intake() {
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-primary/10 to-transparent p-6 sm:p-8 rounded-3xl border border-primary/20 mb-10">
+              <div className="bg-slate-50 dark:bg-slate-800/30 p-5 sm:p-6 rounded-2xl border border-slate-100 dark:border-slate-800 mb-8">
                 <div className="flex items-start gap-4 mb-6">
                   <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center text-white shrink-0 shadow-lg shadow-primary/30">
                     <span className="material-symbols-outlined text-2xl">stethoscope</span>
                   </div>
                   <div>
                     <h2 className="text-xs font-bold text-primary uppercase tracking-wider mb-1">Predicted Condition</h2>
-                    <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight">
+                    <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-tight">
                       {analysisResult.predicted_disease}
                     </h3>
                   </div>
@@ -479,9 +479,9 @@ export default function Intake() {
                 </h3>
                 <div className="space-y-3">
                   {randomDoctors.map((doc, idx) => (
-                    <div key={idx} className="flex flex-col sm:flex-row items-center justify-between p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl hover:border-primary/40 transition-colors gap-4">
+                    <div key={idx} className="flex flex-col sm:flex-row items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-800/30 border border-slate-100 dark:border-slate-800 rounded-xl hover:border-primary/30 transition-all gap-4 group hover:scale-[1.01]">
                       <div className="flex items-center gap-4 w-full sm:w-auto">
-                        <div className="w-12 h-12 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-primary shrink-0">
+                        <div className="w-12 h-12 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-primary shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
                           <span className="material-symbols-outlined">person</span>
                         </div>
                         <div>
@@ -511,22 +511,22 @@ export default function Intake() {
                     Your Follow-Up Plan
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-700">
+                    <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 hover:shadow-sm transition-shadow">
                       <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Follow-Up In</p>
                       <p className="text-lg font-bold text-primary">{followUp.followUpIn}</p>
                     </div>
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-700">
+                    <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 hover:shadow-sm transition-shadow">
                       <p className="text-xs font-bold text-red-400 uppercase tracking-wider mb-1 flex items-center gap-1"><span className="material-symbols-outlined text-[13px]">emergency</span>Seek Emergency Care If</p>
                       <p className="text-sm text-slate-700 dark:text-slate-300">{followUp.warningSign}</p>
                     </div>
                     {followUp.monitorSymptoms?.length > 0 && (
-                      <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-700">
+                      <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 hover:shadow-sm transition-shadow">
                         <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Monitor These</p>
                         <ul className="space-y-1">{followUp.monitorSymptoms.map((s, i) => <li key={i} className="text-sm text-slate-600 dark:text-slate-300 flex items-start gap-1.5"><span className="material-symbols-outlined text-[13px] text-amber-500 mt-0.5">radio_button_checked</span>{s}</li>)}</ul>
                       </div>
                     )}
                     {followUp.lifestyleAdvice?.length > 0 && (
-                      <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-700">
+                      <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 hover:shadow-sm transition-shadow">
                         <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Lifestyle Advice</p>
                         <ul className="space-y-1">{followUp.lifestyleAdvice.map((a, i) => <li key={i} className="text-sm text-slate-600 dark:text-slate-300 flex items-start gap-1.5"><span className="material-symbols-outlined text-[13px] text-emerald-500 mt-0.5">check_circle</span>{a}</li>)}</ul>
                       </div>
@@ -591,7 +591,7 @@ export default function Intake() {
         </div>
       )}
 
-      {/* Booking Modal Overlay (Same as Appointments page) */}
+      {/* Booking Modal Overlay */}
       {selectedDoctor && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-200">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl shadow-2xl w-full max-w-4xl flex flex-col md:flex-row overflow-hidden animate-in zoom-in-95 duration-300 max-h-[95vh] md:max-h-[85vh]">

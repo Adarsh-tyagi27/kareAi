@@ -1,0 +1,28 @@
+CareAI - Reference Sequence Mapping for Report
+
+This file saves the sequence of references used in the Introduction (and will be used for future sections). 
+When you are ready to build your final bibliography, you can use this list to format them into your required format (like APA or IEEE).
+
+--- CURRENT SEQUENCE ---
+
+[1] File: increase easy acces.pdf
+    Used in: Section 1.2 "Motivation and Background"
+    Context: Speeding up the healthcare process and increasing easy access to medical care.
+
+[2] File(s): llms problem.pdf AND/OR issues in ai for medical purposes.pdf
+    Used in: Section 1.2 "Motivation and Background" & Section 1.3 "Problem Statement"
+    Context: Standard AI models (LLMs) hallucinating or guessing incorrect medical information; issues with standard AI in healthcare.
+
+[3] File: medical diagnoses limitation.pdf
+    Used in: Section 1.2 "Motivation and Background" & Section 1.5 "Scope and Limitations"
+    Context: The strict legal and safety limitations of using standard AI to officially diagnose diseases or prescribe medication.
+
+[4] File: rag integration.pdf
+    Used in: Section 1.2 "Motivation and Background"
+    Context: How integrating a RAG system provides a safer approach by pulling from verified medical data rather than guessing.
+
+--- UNUSED / PENDING REFERENCES ---
+- 123.pdf
+- journal.pdig.0000877.pdf
+
+(Note: We can add these to the sequence as we write the Literature Review or Methodology sections!)
